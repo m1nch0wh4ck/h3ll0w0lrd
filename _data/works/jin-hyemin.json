@@ -26,7 +26,7 @@
     {
       "name": "멜로이",
       "url": "https://melloy.io/share?id=6a96d7dc30a2e95928345d5a&lang=ko",
-      "status": "공개 중",
+      "status": "리뉴얼 예정",
       "safety": [
         "세이프"
       ]
@@ -39,5 +39,6 @@
       ],
       "releaseNote": "루모 리뉴얼 후 링크 추가 예정 · 세이프티판 추가 예정"
     }
-  ]
+  ],
+  "romance": []
 }
