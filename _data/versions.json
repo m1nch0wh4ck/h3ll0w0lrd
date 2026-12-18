@@ -32,7 +32,7 @@
   "yururi-yurayura": {
     "멜로이|세이프": 2
   },
-  "_commit": "5c67b8ee4b870bd66a1252bd206ed3ca3185d5b1",
+  "_commit": "45b5cba17aeab587e449119b1aa3de73987073df",
   "dulbujok": {
     "멜로이|세이프": 1,
     "멜로이|언세이프": 1
@@ -44,5 +44,8 @@
   "itadaki": {
     "멜로이|세이프": 1,
     "멜로이|언세이프": 1
+  },
+  "han-jihyeok": {
+    "멜로이|세이프": 1
   }
 }
