@@ -102,12 +102,54 @@ try {
  const isHTML=s=>/<[a-z][^>]*>/i.test(s);
  const plainText=s=>{if(!isHTML(s))return s;const d=new DOMParser().parseFromString(s,'text/html');d.querySelectorAll('style,script').forEach(el=>el.remove());return d.body.textContent.replace(/\s+/g,' ').trim();};
  const safeURL=v=>{if(typeof v!=='string'||!v.trim())return '';try{const u=new URL(v,location.href);return ['https:','http:'].includes(u.protocol)?v:'';}catch{return '';}};
+ // The collection renders platform tokens without rewriting the saved work.
+ const ROLEPLAY_ENDINGS=[
+  ['으로부터','로부터'],['으로서','로서'],['으로써','로써'],['으로','로'],
+  ['이라고','라고'],['이라는','라는'],['이라면','라면'],['이라서','라서'],['이라도','라도'],['이든','든'],
+  ['이랑','랑'],['은','는'],['이','가'],['을','를'],['과','와'],['아','야']
+ ];
+ const roleplayText=(value,work)=>{
+  const char=work.type==='1인'?String(work.name||'').trim()||'등장인물':'등장인물';
+  return String(value??'').replace(/\{\{\s*(user|char)\s*\}\}([^\s<>{}]*)/gi,(_,role,tail)=>{
+   const name=role.toLowerCase()==='user'?'당신':char;
+   const last=name.match(/[가-힣](?=[\s\p{P}\p{S}]*$)/u)?.[0];
+   const jong=last?(last.charCodeAt(0)-0xac00)%28:null;
+   for(const [closed,open] of ROLEPLAY_ENDINGS){
+    let form=[closed+'/'+open,open+'/'+closed,'('+closed+')'+open].find(x=>tail.startsWith(x));
+    if(!form){
+     form=[closed,open].find(x=>tail.startsWith(x));
+     if(!form)continue;
+     const rest=tail.slice(form.length);
+     if(/^\p{L}/u.test(rest)&&!/^(?:도|만|는|서만|부터|까지)(?!\p{L})/u.test(rest))continue;
+    }
+    if(jong===null)return name+tail;
+    const ending=jong===0||(jong===8&&closed.startsWith('으로'))?open:closed;
+    return name+ending+tail.slice(form.length);
+   }
+   return name+tail;
+  });
+ };
+ function replaceIntroText(doc,work){
+  const excluded='style,script,textarea,code,kbd,samp,[data-literal-tokens]';
+  const walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT);
+  for(let node=walker.nextNode();node;node=walker.nextNode()){
+   if(!node.parentElement?.closest(excluded)&&/\{\{/.test(node.data))node.data=roleplayText(node.data,work);
+  }
+  // Only reader-facing labels are touched; href/src, style, IDs, and data attributes stay intact.
+  doc.body.querySelectorAll('[alt],[title],[aria-label]').forEach(el=>{
+   if(el.closest(excluded))return;
+   for(const attr of ['alt','title','aria-label']){
+    const value=el.getAttribute(attr);
+    if(value?.includes('{{'))el.setAttribute(attr,roleplayText(value,work));
+   }
+  });
+ }
  const WORKS=Object.values(records||{}).filter(w=>w&&/^[a-z0-9-]+$/.test(w.id)&&w.name).map(w=>({
-  ...w, name:String(w.name),number:String(w.number||''),description:String(w.description||''),descText:plainText(String(w.description||'')),
+  ...w, name:String(w.name),number:String(w.number||''),tagline:roleplayText(w.tagline,w),notes:roleplayText(w.notes,w),description:String(w.description||''),descText:roleplayText(plainText(String(w.description||'')),w),
   // 시작 상황: a list of intros. A single text saved in the old 'start' field still shows as one intro.
-  starts:(list(w.starts).length?list(w.starts):(typeof w.start==='string'&&w.start.trim()?[{text:w.start}]:[])).filter(s=>s&&typeof s==='object'&&String(s.text||'').trim()).map(s=>({title:String(s.title||'').trim(),text:String(s.text).trim()})),
-  profiles:list(w.profiles).filter(p=>p&&typeof p==='object'&&(p.name||p.text||p.image)).map(p=>({name:String(p.name||''),text:String(p.text||''),image:safeURL(p.image)})),
-  personas:list(w.personas).filter(p=>p&&typeof p==='object'&&p.name).map(persona),
+  starts:(list(w.starts).length?list(w.starts):(typeof w.start==='string'&&w.start.trim()?[{text:w.start}]:[])).filter(s=>s&&typeof s==='object'&&String(s.text||'').trim()).map(s=>({title:roleplayText(s.title,w).trim(),text:roleplayText(s.text,w).trim()})),
+  profiles:list(w.profiles).filter(p=>p&&typeof p==='object'&&(p.name||p.text||p.image)).map(p=>({name:String(p.name||''),text:roleplayText(p.text,w),image:safeURL(p.image)})),
+  personas:list(w.personas).filter(p=>p&&typeof p==='object'&&p.name).map(p=>{const entry=persona(p);return {...entry,description:roleplayText(entry.description,w)};}),
   image:safeURL(w.image),genres:list(w.genres),romance:list(w.romance),keywords:list(w.keywords),
   gallery:list(w.gallery).map(safeURL).filter(Boolean),
   // 뽑기 한정 이미지: shown blurred in the gallery until the visitor pulls that card.
@@ -136,7 +178,7 @@ const statusChip=s=>s?`<span class="st" data-status="${esc(s)}">${esc(s)}</span>
 function platformLines(w){const out=[];w.platforms.forEach(p=>{let g=out.find(x=>x.name===p.name&&x.status===p.status);if(!g){g={name:p.name,status:p.status,safety:[]};out.push(g);}p.safety.forEach(s=>{if(!g.safety.includes(s))g.safety.push(s);});});return out;}
 const TRANSPORT='<svg aria-hidden="true" width="94" height="16" viewBox="0 0 94 16"><path fill="#141615" d="M2 3l9 5-9 5zM20 3h3v10h-3zM26 3h3v10h-3zM38 3h10v10H38zM64 3h2v10h-2zM75 3v10l-8-5zM82 3l8 5-8 5zM91 3h2v10h-2z"/><path stroke="#747d76" d="M56.5 1v14"/></svg>';
 // Collection card: an old media-player window. The top part (title bar to play buttons) is one link to the work.
-function renderCards(){const found=WORKS.filter(matchesWork);$('cards').innerHTML=found.map(w=>{const lines=platformLines(w);const summary=w.tagline||(isHTML(w.description)?'':w.description);const keys=w.keywords.slice(0,3);return `<article class="win"><a class="card" href="#work/${esc(w.id)}" data-id="${esc(w.id)}" aria-label="${esc(w.name)} 작품 소개 열기"><span class="tbar"><span>${esc(w.id)}.avi</span><span class="wctl">${WINDOW_CONTROLS}</span></span><span class="scr${w.image?'':' no-art'}">${w.image?`<img src="${esc(w.image)}" alt="" loading="lazy">`:`<span class="typo-cover">${(w.coverLines||[w.name[0],w.name.slice(1)]).map(esc).join('<br>')}</span>`}</span><span class="plate"><span class="no">No.${esc(w.number)}</span><span class="nm" role="heading" aria-level="3">${esc(w.name)}</span></span><span class="seek"><i></i></span><span class="tp">${TRANSPORT}</span></a><div class="info">${lines.length?`<div class="prow">${lines.map(p=>`<div class="pl">${platformTag(p.name)}<span>${safeText(p.safety)}</span>${statusChip(p.status)}</div>`).join('')}</div>`:''}${summary?`<div class="row"><span class="lab">소개</span><p class="tx">${esc(summary)}</p></div>`:''}${keys.length?`<div class="row"><span class="lab">태그</span><p class="tg">${keys.map(k=>'#'+esc(k)).join(' ')}</p></div>`:''}</div></article>`;}).join('');$('empty').hidden=found.length!==0;$('result-count').textContent=`${WORKS.length}편 중 ${found.length}편`;}
+function renderCards(){const found=WORKS.filter(matchesWork);$('cards').innerHTML=found.map(w=>{const lines=platformLines(w);const summary=w.tagline||(isHTML(w.description)?'':w.descText);const keys=w.keywords.slice(0,3);return `<article class="win"><a class="card" href="#work/${esc(w.id)}" data-id="${esc(w.id)}" aria-label="${esc(w.name)} 작품 소개 열기"><span class="tbar"><span>${esc(w.id)}.avi</span><span class="wctl">${WINDOW_CONTROLS}</span></span><span class="scr${w.image?'':' no-art'}">${w.image?`<img src="${esc(w.image)}" alt="" loading="lazy">`:`<span class="typo-cover">${(w.coverLines||[w.name[0],w.name.slice(1)]).map(esc).join('<br>')}</span>`}</span><span class="plate"><span class="no">No.${esc(w.number)}</span><span class="nm" role="heading" aria-level="3">${esc(w.name)}</span></span><span class="seek"><i></i></span><span class="tp">${TRANSPORT}</span></a><div class="info">${lines.length?`<div class="prow">${lines.map(p=>`<div class="pl">${platformTag(p.name)}<span>${safeText(p.safety)}</span>${statusChip(p.status)}</div>`).join('')}</div>`:''}${summary?`<div class="row"><span class="lab">소개</span><p class="tx">${esc(summary)}</p></div>`:''}${keys.length?`<div class="row"><span class="lab">태그</span><p class="tg">${keys.map(k=>'#'+esc(k)).join(' ')}</p></div>`:''}</div></article>`;}).join('');$('empty').hidden=found.length!==0;$('result-count').textContent=`${WORKS.length}편 중 ${found.length}편`;}
 function block(title,text){return text?`<section class="detail-block"><h3>${title}</h3><p>${esc(text)}</p></section>`:'';}
 const versionOf=(w,p)=>{const v=VERSIONS&&VERSIONS[w.id]&&VERSIONS[w.id][p.name+'|'+p.safety.join('/')];return Number.isInteger(v)&&v>0?v:0;};
 // 작품 소개: the platform's intro HTML is shown as it is, inside a sandboxed frame where no script can run.
@@ -144,17 +186,18 @@ const versionOf=(w,p)=>{const v=VERSIONS&&VERSIONS[w.id]&&VERSIONS[w.id][p.name+
 // https images only, outside style sheets only from Google Fonts (plus jsDelivr, which already serves this site's pixel font).
 const FONT_HOSTS=['fonts.googleapis.com','cdn.jsdelivr.net'];
 const fontHost=u=>{try{const x=new URL(u);return x.protocol==='https:'&&FONT_HOSTS.includes(x.hostname);}catch{return false;}};
-function cleanIntro(html){
- const doc=new DOMParser().parseFromString(String(html),'text/html');
+function cleanIntro(work){
+ const doc=new DOMParser().parseFromString(work.description,'text/html');
  doc.querySelectorAll('script,iframe,frame,embed,object,base,meta,form,noscript,template').forEach(el=>el.remove());
  doc.querySelectorAll('link').forEach(el=>{if(!(/stylesheet/i.test(el.getAttribute('rel')||'')&&fontHost(el.getAttribute('href'))))el.remove();});
  doc.querySelectorAll('style').forEach(el=>{if([...el.textContent.matchAll(/@import\s+(?:url\(\s*)?['"]?([^'")\s;]+)/gi)].some(m=>!fontHost(m[1])))el.remove();});
  doc.querySelectorAll('*').forEach(el=>{for(const a of [...el.attributes]){const n=a.name.toLowerCase();if(n.startsWith('on')||n==='srcdoc'||(['href','src','xlink:href','action','formaction'].includes(n)&&/^\s*(javascript|vbscript|data):/i.test(a.value)))el.removeAttribute(a.name);}});
  doc.querySelectorAll('img').forEach(el=>{if(!/^https:\/\//i.test(el.getAttribute('src')||''))el.remove();});
+ replaceIntroText(doc,work);
  return [...doc.head.querySelectorAll('style,link')].map(el=>el.outerHTML).join('')+doc.body.innerHTML;
 }
 function introBlock(w){
- if(!isHTML(w.description))return block('작품 소개',w.description||'상세 소개를 준비하고 있습니다.');
+ if(!isHTML(w.description))return block('작품 소개',w.descText||'상세 소개를 준비하고 있습니다.');
  return `<section class="detail-block"><h3>작품 소개</h3><iframe class="intro-frame" id="intro-frame" title="${esc(w.name)} 작품 소개" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></section>`;
 }
 // The frame grows with its content (images loading, <details> opening, tabs switching), so it never scrolls on its own.
@@ -172,7 +215,7 @@ function mountIntro(w){
  frame.addEventListener('load',()=>{fit();const d=frame.contentDocument;if(d&&d.body&&'ResizeObserver' in window)new ResizeObserver(fit).observe(d.body);});
  // A resized window gives the intro its full room back before it is measured again.
  window.addEventListener('resize',()=>{if(frame.isConnected){frame.style.width='';fit();}});
- frame.srcdoc=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base target="_blank"><style>html,body{margin:0}body{display:flow-root;overflow-x:hidden;word-break:keep-all}img{max-width:100%}</style></head><body>${cleanIntro(w.description)}</body></html>`;
+ frame.srcdoc=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base target="_blank"><style>html,body{margin:0}body{display:flow-root;overflow-x:hidden;word-break:keep-all}img{max-width:100%}</style></head><body>${cleanIntro(w)}</body></html>`;
 }
 // 캐릭터 프로필: the creator's own setting sheet, drawn as an old paint-program window.
 // The tool buttons and colour boxes are decoration; the canvas holds the full-body picture and the profile lines.
