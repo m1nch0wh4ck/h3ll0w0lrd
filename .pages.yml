@@ -211,7 +211,7 @@ content:
     - name: releaseNote
       label: 버전별 안내
       type: text
-      description: 버전 숫자(v1, v2…)는 적지 않아도 됩니다. 공개 중인 플랫폼 항목의 링크·상태·버전별 안내를 고쳐 저장하면 자동으로 1씩 올라갑니다.
+      description: 엔터로 줄을 나누면 작품 페이지에도 그대로 표시됩니다. 버전 숫자(v1, v2…)는 적지 않아도 됩니다. 공개 중인 플랫폼 항목의 링크·상태·버전별 안내를 고쳐 저장하면 자동으로 1씩 올라갑니다.
   - name: coverLines
     label: 이미지 없을 때 표지 문구
     type: string
