@@ -136,8 +136,9 @@ content:
       label: 캐릭터 이름
       type: string
     - name: image
-      label: 전신 이미지 (배경 투명 PNG 권장)
+      label: 전신 이미지 (배경 투명 PNG)
       type: image
+      description: 배경이 투명한 전신 이미지만 사용합니다. 전신 원본이 없으면 비워 두세요.
     - name: text
       label: 프로필
       type: text
@@ -163,8 +164,9 @@ content:
   - name: gallery
     label: 추가 이미지
     type: image
-    list: true
-    description: 작품 페이지 갤러리에 보이고, 카드 뽑기에 ★★ 카드로 나옵니다.
+    options:
+      multiple: true
+    description: 여러 장을 한꺼번에 고를 수 있습니다. 작품 페이지 갤러리에 보이고, 카드 뽑기에 ★★ 카드로 나옵니다.
   - name: secretGallery
     label: 뽑기 한정 이미지
     type: image

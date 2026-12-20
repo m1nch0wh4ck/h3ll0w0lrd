@@ -86,27 +86,22 @@
   "profiles": [
     {
       "name": "앨프리드 ‘앨피’ 에인즈워스",
-      "image": "/h3ll0w0lrd/assets/images/works/dulbujok/profile/profile-01-mirror.jpg",
       "text": "나이: 30세\n직업: 준남작 · 박물학자\n키: 185cm\n생일: 10/31 (사윈, 저택에서 챙기는 생일)\n관계: 당신을 고용한 흰 작약 저택의 주인\n성별: 남성"
     },
     {
       "name": "비비엔 ‘비비’ 에인즈워스",
-      "image": "/h3ll0w0lrd/assets/images/works/dulbujok/profile/profile-02-mirror.jpg",
       "text": "나이: 30세\n직업: 글렌미어 백작 · 마법학자\n키: 168cm\n생일: 10/31 (사윈, 저택에서 챙기는 생일)\n관계: 당신을 고용한 흰 작약 저택의 주인\n성별: 여성"
     },
     {
       "name": "토머스 프리처드",
-      "image": "/h3ll0w0lrd/assets/images/works/dulbujok/profile/profile-03-mirror.jpg",
       "text": "나이: 61세\n직업: 집사장\n키: 175cm\n관계: 흰 작약 저택의 동료\n성별: 남성"
     },
     {
       "name": "애그니스 휘틀록",
-      "image": "/h3ll0w0lrd/assets/images/works/dulbujok/profile/profile-04-mirror.jpg",
       "text": "나이: 40세\n직업: 하녀장\n키: 164cm\n관계: 흰 작약 저택의 동료\n성별: 여성"
     },
     {
       "name": "에드워드 ‘네드’ 벨",
-      "image": "/h3ll0w0lrd/assets/images/works/dulbujok/profile/profile-05-mirror.jpg",
       "text": "나이: 29세\n직업: 조리사\n키: 180cm\n관계: 흰 작약 저택의 동료\n성별: 남성"
     }
   ]

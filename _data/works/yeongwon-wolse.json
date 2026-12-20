@@ -53,12 +53,10 @@
   "profiles": [
     {
       "name": "시게르트",
-      "image": "/h3ll0w0lrd/assets/images/works/yeongwon-wolse/profile/profile-01-mirror.jpg",
       "text": "나이: 3천 세 이상\n키: 188cm\n생일: 하지 (기념일)\n관계: 당신의 전생 반려였다는 동거인\n성별: 남성\n정체: 벨루른에 남은 마지막 용"
     },
     {
       "name": "소렌 하르트만",
-      "image": "/h3ll0w0lrd/assets/images/works/yeongwon-wolse/profile/profile-02-mirror.jpg",
       "text": "나이: 300세 남짓\n직업: 철혈 연방의 수석 마도공학자\n키: 190cm\n생일: 동지 (기념일)\n관계: 당신이 전생에 거두어 키웠다는 동거인\n성별: 남성\n정체: 마도공학으로 몸을 바꾸며 살아온 인간"
     }
   ],

@@ -81,37 +81,30 @@
   "profiles": [
     {
       "name": "안내양",
-      "image": "/h3ll0w0lrd/assets/images/works/dasi-dashion/profile/profile-01-mirror.jpg",
       "text": "직업: 층간 안내\n관계: 당신이 다시온 프라자에서 만나는 인물\n형태: 표지판\n주 활동 구역: 엘리베이터와 층 사이 · 고정 구역 없음"
     },
     {
       "name": "반장님",
-      "image": "/h3ll0w0lrd/assets/images/works/dasi-dashion/profile/profile-02-mirror.jpg",
       "text": "직업: 안전·주차요원\n관계: 당신이 다시온 프라자에서 만나는 인물\n형태: 라바콘\n주 활동 구역: B1 주차장 · 진입로 · 엘리베이터 전실"
     },
     {
       "name": "담당자",
-      "image": "/h3ll0w0lrd/assets/images/works/dasi-dashion/profile/profile-03-mirror.jpg",
       "text": "직업: 고객센터 접수원\n관계: 당신이 다시온 프라자에서 만나는 인물\n형태: 통조림\n주 활동 구역: 1F 고객센터 · 분실물 보관실"
     },
     {
       "name": "언니야",
-      "image": "/h3ll0w0lrd/assets/images/works/dasi-dashion/profile/profile-04-mirror.jpg",
       "text": "직업: 판매구역 안내\n관계: 당신이 다시온 프라자에서 만나는 인물\n형태: 하트모양 큐빅거울\n주 활동 구역: 1~2F 판매구역 · 주로 2F"
     },
     {
       "name": "곰고미",
-      "image": "/h3ll0w0lrd/assets/images/works/dasi-dashion/profile/profile-05-mirror.jpg",
       "text": "직업: 놀이공간 담당\n관계: 당신이 다시온 프라자에서 만나는 인물\n형태: 테디베어\n주 활동 구역: 3F 놀이공간 · 때때로 1F 행사 자리"
     },
     {
       "name": "방울이",
-      "image": "/h3ll0w0lrd/assets/images/works/dasi-dashion/profile/profile-06-mirror.jpg",
       "text": "직업: 식당·대기석 동행\n관계: 당신이 다시온 프라자에서 만나는 인물\n형태: 어항\n주 활동 구역: 3F 식당 수조 · 대기석 주변"
     },
     {
       "name": "기사님",
-      "image": "/h3ll0w0lrd/assets/images/works/dasi-dashion/profile/profile-07-mirror.jpg",
       "text": "직업: 영화관 컨시어지\n관계: 당신이 다시온 프라자에서 만나는 인물\n형태: 디지털 영사기\n주 활동 구역: 4~5F 영화관"
     }
   ]
