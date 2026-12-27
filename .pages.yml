@@ -94,6 +94,7 @@ content:
       values:
       - BL
       - GL
+      - HL
       - ALL
       - 로맨스 없음
       multiple: true
