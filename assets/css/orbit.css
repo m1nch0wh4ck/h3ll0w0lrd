@@ -27,7 +27,7 @@ body{background:#6fbfa8}
 .keyboard{width:100%;max-width:940px;padding:14px 2% 21px;border-radius:28px;background:#bfa997;box-shadow:inset 0 5px 12px #2c100999,0 2px 2px white}
 .shortcuts,.launch{display:grid;gap:clamp(7px,1vw,18px);grid-template-columns:repeat(6,1fr)}
 .launch{grid-template-columns:1fr 1fr 1.2fr 1.65fr;margin-top:17px}
-.cap,.btn,.tab,.lightbox-buttons button,.controls button,.pages button{--key:#583326;display:inline-flex;align-items:center;justify-content:center;border:1px solid #351c1655;border-radius:14px;min-height:44px;color:white;background:linear-gradient(#fff2,transparent 65%,#0001),var(--key);box-shadow:inset 0 2px 2px #fff7,0 5px color-mix(in srgb,var(--key) 60%,black),0 7px 4px #230d0aaa;font-weight:800;text-decoration:none}
+.cap,.btn,.tab,.lightbox-buttons button,.ask-out,.controls button{--key:#583326;display:inline-flex;align-items:center;justify-content:center;border:1px solid #351c1655;border-radius:14px;min-height:44px;color:white;background:linear-gradient(#fff2,transparent 65%,#0001),var(--key);box-shadow:inset 0 2px 2px #fff7,0 5px color-mix(in srgb,var(--key) 60%,black),0 7px 4px #230d0aaa;font-weight:800;text-decoration:none}
 .cap{font-size:clamp(15px,1.45vw,25px);padding:6px}
 .cap:hover,.btn:hover{filter:brightness(1.1)}
 .cap:active,.btn:active,.controls button:active{transform:translateY(4px);box-shadow:var(--sunken)}
@@ -52,7 +52,7 @@ body{background:#6fbfa8}
 .win,.note,.paint,.readme,.draw-banner,.contact{background:#fffdf7;color:var(--ink);box-shadow:0 2px 7px #503e252b;border:1px solid #d9cbbb}
 .plate,.info,.paint-canvas,.viewer-status span,.note-body,.note-menu{background:none;border:0;box-shadow:none;color:var(--ink)}
 .info>*{border-color:var(--line)}
-.info .row{display:none}
+
 .plate{padding:6px}
 .nm{font-size:19px}
 .detail-cover{padding:0}
@@ -71,8 +71,8 @@ body{background:#6fbfa8}
 .viewer-thumbs{background:#ecfff6}
 .viewer-status{flex-wrap:wrap;justify-content:center;color:white;background:#30201b;border-radius:12px;padding:6px}
 .viewer-status span{white-space:normal;color:white}
-.controls,.pages{display:flex;gap:12px;justify-content:center;align-items:center;margin:12px 0}
-.controls button,.pages button{padding:0 18px}
+.controls{display:flex;gap:12px;justify-content:center;align-items:center;margin:12px 0}
+.controls button{padding:0 18px}
 .about-intro{background:linear-gradient(135deg,#fff,#f4ecdf 45%,#cdfff4 48%,#f9f0ff 52%,#fff);box-shadow:var(--rim);border-radius:22px;border:0}
 .portrait{width:42%;float:left;margin-right:5%;background:var(--sky);border-radius:14px;padding:5%}
 .about-intro strong{display:block;font-size:24px}
@@ -98,7 +98,7 @@ dialog.fun-win,dialog.lightbox{border-radius:24px;background:var(--paper);box-sh
 .gcard-back,.gcard-front{border-radius:14px}
 .gcard-back span{width:75%}
 .gbook-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-.gbook-work{background:linear-gradient(90deg,#e5f5e9,#fff8ed 48%,#a8aca5 50%,#fff8ed 52%,#d7f2e6);border:6px solid #51977f;border-radius:14px;padding:12px}
+.gbook-work{background:linear-gradient(90deg,#e5f5e9,#fff8ed 48%,#a8aca5 50%,#fff8ed 52%,#d7f2e6);border:1px solid #84b6a4;border-radius:14px;padding:0;margin:0 0 8px}
 .gbook-card.none{opacity:1}
 .gbook-card{padding:3px;border:1px solid #fffd;border-radius:12px;box-shadow:0 1px 6px #59433244}
 @media(max-width:1050px){
@@ -111,9 +111,11 @@ dialog.fun-win,dialog.lightbox{border-radius:24px;background:var(--paper);box-sh
  .shell{gap:0;padding:0}
  .nav{border-radius:0 0 16px 16px;padding:0 8px;min-height:50px}
  .wordmark,.statusbar,.addr-card.btn,.console .radar,.console .alarm{display:none}
- .navlinks{display:flex;justify-content:space-around}
- .navlinks a{font-size:clamp(11px,3vw,14px);padding:0 2px}
- .actions .addr-ask{min-height:36px;padding:0 9px;font-size:11px}
+ .navlinks{display:contents}
+ .nav{justify-content:space-between;gap:0}
+ .navlinks a,.nav .actions .addr-ask{height:48px;min-height:0;padding:0 4px;background:none;color:var(--ink);box-shadow:none;border:none;border-radius:0;font:800 clamp(11px,3vw,14px) var(--sans);letter-spacing:0}
+ .nav .actions .addr-ask{min-width:44px}
+
  #screen-home{padding:16px 4% 13px;gap:18px}
  .hero{grid-template-columns:1fr;grid-template-rows:auto 1fr;min-height:360px;border-radius:45px;background-position:22% 50%}
  .hero-copy{padding:15px 0 0;gap:8px}
@@ -135,7 +137,9 @@ dialog.fun-win,dialog.lightbox{border-radius:24px;background:var(--paper);box-sh
  .collection-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .plate,.win{padding:3px}
  .nm{font-size:15px}
- .info>*{padding:4px}
+ .info>*{padding:5px 4px}
+ .info .row{display:block}
+ .info .tx,.info .tg{font-size:13px;line-height:1.55;word-break:normal}
  .pl{flex-wrap:wrap;font-size:12px}
  .paint-sheet,.about-grid{grid-template-columns:1fr;padding:0}
  .paint-figure img{max-height:54dvh}
@@ -151,7 +155,7 @@ dialog.fun-win,dialog.lightbox{border-radius:24px;background:var(--paper);box-sh
  .viewer-thumb small{font-size:10px}
  .controls button{padding:0 13px}
  .gbook-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
- .gbook-work{padding:6px;background:#d5f2e3}
+ .gbook-work{background:#d5f2e3}
  .gcard-stage{min-height:0}
  .gslot .gcard{width:min(37vw,180px)}
  .gacha-panel{padding:10px}
@@ -162,22 +166,22 @@ dialog.fun-win,dialog.lightbox{border-radius:24px;background:var(--paper);box-sh
  .alarm i{box-shadow:0 0 0 2px #65412e}
 }
 .hero{min-height:clamp(375px,calc(100svh - 370px),760px)}
-.info .row{display:grid}
+.info .lab{color:var(--muted)}
 .info .row,.info .row .tx,.info .row .tg{color:var(--ink)}
 .viewer-preview{height:100%}
 .gacha-msg b,.gacha-msg small{color:#96ffda}
-.pages button:disabled{opacity:.55}
+
 #draw-title{color:var(--ink)}
 .nav .addr-card{background:var(--paper);color:var(--ink)}
 @media(max-width:780px){
  .hero{min-height:clamp(360px,calc(100svh - 332px),590px)}
  .hero-name p .jp,.hero-name p .handle{font-size:clamp(11px,3.6vw,15px)}
  .hero-visual img{padding:16px 0 26px}
- .info .row{display:none}
+
  .pl{gap:2px 3px;line-height:1.35}
  .viewer-status{min-height:42px}
  .viewer-thumb-art{height:64px}
- .nav .actions .addr-ask{min-height:40px}
+
 }
 .btn.btn-s:hover,.btn.btn-p:hover{background:var(--key)}
 .win:hover{box-shadow:0 5px 15px #52301c38}
@@ -207,4 +211,28 @@ dialog.fun-win,dialog.lightbox{border-radius:24px;background:var(--paper);box-sh
  .hero-visual img{animation:orbitFloat 5s ease-in-out infinite alternate}
  @keyframes orbitSweep{to{transform:rotate(360deg)}}
  @keyframes orbitFloat{to{transform:translateY(-6px)}}
+}
+
+.scr:not(.no-art){padding:0;background:transparent;box-shadow:none}
+.info .tx{display:block;overflow:visible;-webkit-line-clamp:unset}
+.gcard-front:not(.framed) .gcard-plate{color:var(--ink);flex-direction:row;justify-content:center;align-items:center;gap:4px;border-top-width:2px;padding:4px}
+.gcard-front:not(.framed) .gcard-plate b{font-size:clamp(12px,3.6vw,15px)}
+.gcard.mini .gcard-front:not(.framed) .gcard-plate b{font-size:11px}
+.gcard-front:not(.framed) .gcard-plate small{flex:none}
+.gbook-card:not(.none) .gbook-n{top:5px;right:4px;bottom:auto;border-radius:6px}
+#gtab-book{gap:6px}
+.gbook-work summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:7px 12px;list-style:none}
+.gbook-work summary::-webkit-details-marker{display:none}
+.gbook-work summary img{width:38px;height:51px;object-fit:cover;object-position:center 20%;border-radius:6px}
+.gbook-work summary strong{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.gbook-work summary small{display:block;font:11px var(--mono);color:#594434}
+.gbook-work summary span{margin-left:auto;font:600 13px var(--mono)}
+.gbook-work summary:after{content:'';width:7px;height:7px;flex:none;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.gbook-work[open] summary:after{transform:rotate(225deg)}
+.gbook-work .gbook-grid{padding:0 8px 10px;margin-top:0}
+#gacha-book{overscroll-behavior:contain}
+@media(max-width:780px){
+ .gcard-front:not(.framed) .gcard-plate small{display:none}
+ .gbook-work summary{padding:6px 9px;gap:8px}
+ .gbook-work summary strong{font-size:14px}
 }
