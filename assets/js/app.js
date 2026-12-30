@@ -283,8 +283,27 @@ function bindTabs(){
 // Detail page play list: one big platform tag, then one indented line per entry (세이프 / 언세이프) with its 열기 button.
 function playSection(w){
  const names=[...new Set(w.platforms.map(p=>p.name))];
- const groups=names.map(n=>`<div class="play-group">${platformTag(n)}${w.platforms.filter(p=>p.name===n).map(p=>`<div class="play-row"><span class="play-what">${p.safety.length?`<b>${safeText(p.safety)}</b>`:''}${statusChip(p.status)}${versionOf(w,p)?`<span class="ver">v${versionOf(w,p)}</span>`:''}${p.releaseNote?`<small>${esc(p.releaseNote).replace(/\r\n?|\n/g,'<br>')}</small>`:''}</span>${p.url?`<a class="btn btn-s" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc([p.name,...p.safety.map(safeName)].filter(Boolean).join(' '))} 열기 (새 창)">열기</a>`:''}</div>`).join('')}</div>`).join('');
- return `<section class="play" aria-labelledby="play-title"><h3 id="play-title">플레이</h3>${groups}${w.platforms.some(p=>p.url)?'':'<p class="play-none">작품 바로가기 링크를 준비하고 있습니다.</p>'}<button type="button" class="btn btn-s" id="copy-link">이 작품 링크 복사</button><p id="share-state" class="share-state" role="status"></p></section>`;
+ const groups=names.map(name=>{
+  const notes=new Map();
+  const rows=w.platforms.filter(p=>p.name===name).map(p=>{
+   const v=versionOf(w,p);
+   const label=[...p.safety.map(safeName),v?'v'+v:''].filter(Boolean).join(' / ');
+   const note=String(p.releaseNote||'').replace(/\r\n?/g,'\n').trim();
+   if(note){
+    if(!notes.has(note))notes.set(note,new Set());
+    if(label)notes.get(note).add(label);
+   }
+   const link=p.url?`<a class="btn btn-s" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(name+' '+label)} 열기 (새 창)">열기 ↗</a>`:'';
+   return `<div class="play-row"><span class="play-what"><b>${safeText(p.safety)}</b>${statusChip(p.status)}${v?`<span class="ver">v${v}</span>`:''}</span>${link}</div>`;
+  }).join('');
+  const history=[...notes].map(([body,labels])=>`<div class="patch"><strong>${esc([...labels].join(' · '))}</strong><p>${esc(body)}</p></div>`).join('');
+  return `<section class="play-group" aria-label="${esc(name)}"><div class="platform-head">${platformTag(name)}</div>${rows}
+   ${history?`<details class="patches"><summary>업데이트 내역</summary>${history}</details>`:''}</section>`;
+ }).join('');
+ return `<section class="play" aria-labelledby="play-title">
+  <div class="play-head"><h3 id="play-title">플레이</h3><button type="button" class="btn btn-s" id="copy-link">이 작품 링크 복사</button></div>
+  <p id="share-state" class="share-state" role="status"></p><div class="platforms">${groups}</div>
+  ${w.platforms.some(p=>p.url)?'':'<p class="play-none">작품 바로가기 링크를 준비하고 있습니다.</p>'}</section>`;
 }
 function showWork(w){currentWork=w;document.title=`${w.name} · 민초파왹`;const meta=[...w.genres,w.type,...w.romance,...w.keywords].filter(Boolean);$('detail-content').innerHTML=`<a class="back" href="#collection"><svg aria-hidden="true" width="14" height="12" viewBox="0 0 14 12"><path d="M14 6H2M7 1L2 6l5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>수집첩으로 돌아가기</a><div class="detail-header"><div class="detail-cover${w.image?'':' no-art'}">${w.image?`<img src="${esc(w.image)}" alt="${esc(w.name)}">`:esc(w.name)}</div><div class="detail-main"><div class="detail-title"><span class="mono">COLLECTION / No.${esc(w.number)}</span><h2 id="detail-title">${esc(w.name)}</h2>${w.tagline?`<p class="detail-tagline">${esc(w.tagline)}</p>`:''}${meta.length?`<p class="detail-tags">${meta.map(esc).join(' · ')}</p>`:''}</div>${playSection(w)}</div></div>${detailTabs(introBlock(w)+personaBlock(w)+startBlock(w)+block('플레이 안내',w.notes),profileBlock(w)+galleryViewer(w))}`;bindTabs();$('copy-link').addEventListener('click',copyLink);mountIntro(w);if(shots(w).length)bindViewer(w);}
 // Gallery: an old-style image viewer window (preview + thumbnail list); the preview opens the original in a dialog.
