@@ -226,20 +226,38 @@ function mountIntro(w){
  window.addEventListener('resize',()=>{if(frame.isConnected){frame.style.width='';fit();}});
  frame.srcdoc=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base target="_blank"><style>html,body{margin:0}body{display:flow-root;overflow-x:hidden;word-break:keep-all}img{max-width:100%}</style></head><body>${cleanIntro(w)}</body></html>`;
 }
-// 캐릭터 프로필: the creator's own setting sheet, drawn as an old paint-program window.
-// The tool buttons and colour boxes are decoration; the canvas holds the full-body picture and the profile lines.
-const PAINT_TOOLS=['<path d="M10 3l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" stroke-dasharray="2 1.5"/>','<path d="M4 5h12v10H4z" stroke-dasharray="2 1.5"/>','<path d="M4 13l7-7 5 5-5 5H7z"/><path d="M8 9l5 5"/>','<path d="M4 10l6-6 6 6-6 6z"/><path d="M16 12c1 2 2 3 2 4a2 2 0 0 1-4 0c0-1 1-2 2-4z" fill="currentColor"/>','<path d="M13 3l4 4-2 2-4-4z" fill="currentColor"/><path d="M11 6l3 3-7 7H4v-3z"/>','<circle cx="9" cy="9" r="5"/><path d="M13 13l4 4"/>','<path d="M4 16l1-4 8-8 3 3-8 8z"/><path d="M11 6l3 3"/>','<path d="M8 3h4v7H8z"/><path d="M7 10h6v2H7zM8 12h4l-1 5H9z" fill="currentColor"/>','<path d="M5 16l5-12 5 12M7 12h6"/>','<path d="M4 16L16 4"/>','<path d="M4 6h12v9H4z"/>','<ellipse cx="10" cy="10.500" rx="6.500" ry="4.500"/>'];
-const PAINT_COLORS=['#141615','#ffffff','#535c56','#b8bfba','#00efb2','#087052','#ff3688','#83e30e','#1f3fbf','#6fd3ff','#e0c020','#e05a2b','#7a4a2b','#f4b6c8'];
+// Keep the CMS free-text format. Only group known fields, retaining custom notes.
+function profileSections(text){
+ const groups=new Map();
+ for(const line of text.split(/\r?\n/).map(s=>s.trim())){
+  if(!line||/^[^:：]{1,20}[:：]$/.test(line))continue;
+  const pair=line.match(/^([^:：]{1,20})[:：]\s*(.+)$/);
+  const key=pair?.[1].trim()||'';
+  const category=/^(외형|외모|차림|복장|인상|옷차림)$/.test(key)?'외형':
+   /^(관계|인간관계|가족관계|가족|당신과의 관계)$/.test(key)?'관계':
+   /^(좋아하는 것|싫어하는 것|취미|특기|취향|호불호|성격|기호|선호|불호)$/.test(key)?'취향과 성격':
+   !key||/^TMI/i.test(key)?'TMI':'기본 정보';
+  if(!groups.has(category))groups.set(category,[]);
+  groups.get(category).push(pair&&key!==category
+   ?`<div class="paint-row"><dt>${esc(key)}</dt><dd>${esc(pair[2])}</dd></div>`
+   :`<div class="paint-row wide"><dt hidden>메모</dt><dd>${esc(pair?pair[2]:line)}</dd></div>`);
+ }
+ return [...groups].map(([title,rows])=>
+  `<section class="file-panel"><h5>${title}</h5><dl>${rows.join('')}</dl></section>`).join('');
+}
+
 function profileBlock(w){
  if(!w.profiles.length)return '';
- const tools=PAINT_TOOLS.map((d,i)=>`<span class="paint-tool${i===6?' on':''}"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">${d}</svg></span>`).join('');
- const palette=PAINT_COLORS.map(c=>`<i style="background:${c}"></i>`).join('');
- return `<section class="detail-block"><h3>캐릭터 프로필</h3>${w.profiles.map((p,i)=>{
-  // Template items left without a value (a line that ends with its colon, like "생일:") are not shown.
-  const lines=p.text.replace(/\r\n?/g,'\n').split('\n').map(s=>s.trim()).filter(s=>s&&!/^[^:：]{1,20}[:：]$/.test(s));
-  const rows=lines.map(s=>{const m=s.match(/^([^:：]{1,20})[:：]\s*(.+)$/);return m?`<div class="paint-row"><dt>${esc(m[1].trim())}</dt><dd>${esc(m[2])}</dd></div>`:`<div class="paint-row wide"><dd>${esc(s)}</dd></div>`;}).join('');
-  const file=(p.name||w.name)+'.bmp';
-  return `<div class="paint"><div class="tbar" aria-hidden="true"><span>${esc(file)} — 그림판</span><span class="wctl">${WINDOW_CONTROLS}</span></div><div class="instrument"><span>PROFILE</span><b>${esc(w.name)}</b><span>${String(i+1).padStart(2,'0')} / ${String(w.profiles.length).padStart(2,'0')}</span></div><div class="paint-body"><div class="paint-tools" aria-hidden="true">${tools}</div><div class="paint-canvas"><div class="paint-sheet${p.image?'':' no-figure'}">${p.image?`<div class="paint-figure"><img src="${esc(p.image)}" alt="${esc(p.name||w.name)} 전신" loading="lazy"></div>`:''}<div class="paint-text">${p.name?`<h4>${esc(p.name)}</h4>`:''}${rows?`<dl>${rows}</dl>`:''}</div></div></div></div><div class="paint-palette" aria-hidden="true"><span class="paint-now"></span><span class="paint-colors">${palette}</span></div><div class="paint-status" aria-hidden="true"><span>${lines.length} line(s)</span><span>${i+1} / ${w.profiles.length}</span></div></div>`;}).join('')}</section>`;
+ return `<section class="detail-block profiles"><h3>캐릭터 프로필</h3>${w.profiles.map((p,i)=>{
+  const name=esc(p.name||w.name);
+  return `<article class="paint cabin" aria-label="${name}">
+   <div class="instrument"><span>PROFILE</span><b>${esc(w.name)}</b><span>${String(i+1).padStart(2,'0')} / ${String(w.profiles.length).padStart(2,'0')}</span></div>
+   <div class="paint-sheet${p.image?'':' no-figure'}">
+    ${p.image?`<div class="paint-figure"><img src="${esc(p.image)}" alt="${name} 전신" loading="lazy"></div>`:''}
+    <div class="paint-text"><h4>${name}</h4>${profileSections(p.text)}</div>
+   </div>
+  </article>`;
+ }).join('')}</section>`;
 }
 // 시작 상황: each intro folds; the first one starts open.
 function startBlock(w){
@@ -273,7 +291,7 @@ function showWork(w){currentWork=w;document.title=`${w.name} · 민초파왹`;co
 // 뽑기 한정 images come after the open ones and stay blurred behind a ? until their card is pulled.
 const imgName=i=>'IMG_'+String(i+1).padStart(2,'0');
 const shots=w=>[...w.gallery.map(src=>({src})),...w.secret.map(src=>({src,locked:!MintDex.has(w.id,src)}))].map((x,i)=>({...x,name:x.locked?'???':imgName(i)}));
-function galleryViewer(w){const all=shots(w);if(!all.length)return '';return `<section class="detail-block"><h3>이미지 갤러리</h3><div class="viewer"><div class="instrument"><span>GALLERY</span><b>${esc(w.name)}</b><span id="frame-count" aria-live="polite"></span></div><div class="viewer-body"><button type="button" class="viewer-preview" id="viewer-open"><img id="viewer-main" src="${esc(all[0].src)}" alt=""><b class="lock-mark" aria-hidden="true">?</b></button><ul class="viewer-thumbs" aria-label="${esc(w.name)} 이미지 목록">${all.map((x,i)=>`<li><button type="button" class="viewer-thumb" data-i="${i}" aria-pressed="${i===0}" aria-label="${x.locked?'잠긴 뽑기 한정 이미지':x.name+' 미리보기'}"><span class="viewer-thumb-art${x.locked?' locked':''}"><img src="${esc(x.src)}" alt="" loading="lazy">${x.locked?'<b class="lock-mark" aria-hidden="true">?</b>':''}</span><span>${x.name}</span><small>${x.locked?'뽑기 한정':''}</small></button></li>`).join('')}</ul></div><div class="viewer-status"><span id="viewer-info"></span><span class="viewer-tip">미리보기를 누르면 원본 크게 보기</span></div></div></section>`;}
+function galleryViewer(w){const all=shots(w);if(!all.length)return '';return `<section class="detail-block"><h3>이미지 갤러리</h3><div class="viewer cabin"><div class="instrument"><span>GALLERY</span><b>${esc(w.name)}</b><span id="frame-count" aria-live="polite"></span></div><div class="viewer-body"><button type="button" class="viewer-preview" id="viewer-open"><img id="viewer-main" src="${esc(all[0].src)}" alt=""><b class="lock-mark" aria-hidden="true">?</b></button><ul class="viewer-thumbs" aria-label="${esc(w.name)} 이미지 목록">${all.map((x,i)=>`<li><button type="button" class="viewer-thumb" data-i="${i}" aria-pressed="${i===0}" aria-label="${x.locked?'잠긴 뽑기 한정 이미지':x.name+' 미리보기'}"><span class="viewer-thumb-art${x.locked?' locked':''}"><img src="${esc(x.src)}" alt="" loading="lazy">${x.locked?'<b class="lock-mark" aria-hidden="true">?</b>':''}</span><span>${x.name}</span><small>${x.locked?'뽑기 한정':''}</small></button></li>`).join('')}</ul></div><div class="viewer-status"><span id="viewer-info"></span><span class="viewer-tip">미리보기를 누르면 원본 크게 보기</span></div></div></section>`;}
 function bindViewer(w){
  const all=shots(w);const open=all.filter(x=>!x.locked);
  let cur=0;const thumbs=[...document.querySelectorAll('.viewer-thumb')];const sizes=[];

@@ -311,3 +311,65 @@ dialog.fun-win,dialog.lightbox{border-radius:24px;background:var(--paper);box-sh
  .viewer .controls button{min-width:48px}
  .viewer-status{font-size:11px;align-items:center}
 }
+
+/* A nine-slice bezel lets the lights and vents keep their original proportions. */
+.cabin{
+ --corner:clamp(66px,7.2vw,100px);
+ --rail:calc(var(--corner)*.44);
+ position:relative;
+ isolation:isolate;
+ border:none;
+ border-radius:calc(var(--corner)*.63);
+ box-shadow:0 4px 10px #3a271a38;
+ margin:8px 0 18px;
+ padding:calc(var(--rail) + 12px);
+ min-width:0;
+}
+.cabin::after{
+ display:block;
+ content:"";
+ position:absolute;
+ inset:0;
+ width:auto;
+ aspect-ratio:auto;
+ border-radius:0;
+ background:none;
+ z-index:2;
+ pointer-events:none;
+ border:var(--corner) solid transparent;
+ border-image:url(../images/orbit/port.webp) 26% / var(--corner) stretch;
+}
+.paint.cabin{background:linear-gradient(120deg,#ede2d4,#fff9ed 48%,#e8dccd)}
+.cabin .instrument{margin:0 4px 18px}
+.cabin .paint-sheet{padding:0 7px 6px;align-items:center}
+.cabin .paint-text{gap:14px;padding:0}
+.cabin h4{line-height:1.25;padding-left:4px}
+.file-panel{background:#fffcf6;border:1px solid #b8aa99;border-radius:16px;box-shadow:0 2px #fff9,inset 0 1px 4px #4830181f;overflow:hidden}
+.file-panel h5{display:flex;align-items:center;gap:8px;margin:0;padding:7px 14px;background:linear-gradient(#dff5ec,#c0e4d8);border-bottom:1px solid #94b6a9;color:#194c40;font:800 14px/1.45 var(--sans)}
+.file-panel h5:before{content:"";width:7px;height:7px;border-radius:50%;background:#16ab82;box-shadow:0 0 0 2px #fff9,inset 0 1px 3px #1d5348}
+.file-panel h5:after{content:"";margin-left:auto;width:28px;height:8px;background:repeating-linear-gradient(110deg,transparent 0 3px,#568073 3px 5px)}
+.file-panel dl{padding:2px 14px}
+.file-panel .paint-row{gap:12px;grid-template-columns:minmax(64px,24%) minmax(0,1fr);font-size:15px;line-height:1.6}
+.file-panel .paint-row:first-child{border-top:0}
+.file-panel .paint-row.wide,.file-panel .paint-row:has(dt[hidden]){grid-template-columns:1fr}
+.file-panel dt{padding:0;color:#603d30;background:none;box-shadow:none;text-align:left;overflow-wrap:anywhere}
+.file-panel dd{border-left:1px solid #e4dace;padding-left:12px}
+.file-panel .wide dd{border:none;padding:0}
+.viewer.cabin{padding-left:calc(var(--rail) + 13%)}
+.viewer.cabin:before{left:var(--rail);width:13%;top:10%;bottom:22%}
+.viewer.cabin .controls:before{content:'';position:absolute;left:calc(var(--rail) + 2.5%);bottom:18%;width:8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#254b3d 2px,transparent 3px) 0 0/10px 10px}
+@media(max-width:780px){
+ .cabin{--corner:44px;margin:6px -6px 14px;padding:26px 23px}
+ .viewer.cabin{padding:26px 23px}
+ .cabin .paint-sheet{padding:0 2px 3px;gap:18px}
+ .cabin .paint-figure,.cabin .viewer-preview{margin-inline:5px}
+ .cabin .instrument{margin:0 0 15px}
+ .viewer.cabin:before{inset:auto auto 19px 23px;width:42px;height:58px}
+ .viewer.cabin .controls:before{display:none}
+ .file-panel dl{padding-inline:10px}
+ .file-panel .paint-row{font-size:14px;gap:8px}
+ .file-panel dt{font-size:13px}
+ .file-panel dd{padding-left:8px}
+ .cabin .paint-text{gap:10px}
+ .cabin .paint-text h4{text-align:center}
+}
