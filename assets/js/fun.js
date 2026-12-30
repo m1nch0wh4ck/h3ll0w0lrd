@@ -91,33 +91,23 @@ async function pull(){
  if(left(load())<1)$('gacha-msg').insertAdjacentHTML('beforeend','<br><small>오늘 뽑기를 다 썼습니다. 내일 다시 충전됩니다.</small>');
 }
 function zoom(c){$('gzoom-img').src=c.src;$('gzoom-img').alt=c.work.name;$('gzoom-title').textContent=`${c.work.name} — No.${c.work.number}`;$('gzoom-tier').textContent=STARS(c.tier);$('gzoom-go').href='#work/'+c.work.id;$('gzoom').showModal();}
-let bookPage=0;
-const smallBook=matchMedia('(max-width:780px)');
-smallBook.addEventListener('change',()=>{if(!$('gacha-book').hidden)renderBook();});
 function renderBook(){
- const works=[...new Set(CARDS.map(c=>c.work))];
- $('gacha-book').innerHTML=`<p class="gacha-progress">모은 카드 <b>${CARDS.filter(owned).length}</b> / ${CARDS.length}</p>`+works.map(w=>{const cards=CARDS.filter(c=>c.work===w);return `<section class="gbook-work"><h3><small>No.${esc(w.number)}</small> ${esc(w.name)} <span>${cards.filter(owned).length}/${cards.length}</span></h3><div class="gbook-grid">${cards.map(c=>{const n=owned(c);const i=CARDS.indexOf(c);return n?`<button type="button" class="gbook-card" data-card="${i}" aria-label="${esc(w.name)} ${STARS(c.tier)} 카드 크게 보기">${cardHTML(c,'flipped mini')}${n>1?`<span class="gbook-n">×${n}</span>`:''}</button>`:`<div class="gbook-card none" aria-label="아직 없는 ${STARS(c.tier)} 카드"><div class="gcard t${c.tier} mini"><div class="gcard-in">${UNKNOWN}</div></div><span class="gbook-n">${STARS(c.tier)}</span></div>`;}).join('')}</div></section>`;}).join('');
  const root=$('gacha-book');
- const groups=Array.from(root.querySelectorAll('.gbook-work'));
- const size=smallBook.matches?3:6;
- const pages=groups.flatMap(group=>Array.from({length:Math.ceil(group.querySelectorAll('.gbook-card').length/size)},(_,index)=>({group,index})));
- if(!pages.length)return;
- const nav=document.createElement('div');
- nav.className='pages';
- nav.innerHTML='<button aria-label="이전 페이지">◀</button><span aria-live="polite"></span><button aria-label="다음 페이지">▶</button>';
- root.append(nav);
- function flip(n){
-  bookPage=Math.min(pages.length-1,Math.max(0,n));
-  const {group,index}=pages[bookPage];
-  groups.forEach(g=>g.hidden=g!==group);
-  group.querySelectorAll('.gbook-card').forEach((el,i)=>el.hidden=Math.floor(i/size)!==index);
-  nav.children[0].disabled=!bookPage;
-  nav.children[1].textContent=(bookPage+1)+' / '+pages.length;
-  nav.children[2].disabled=bookPage===pages.length-1;
- }
- nav.children[0].onclick=()=>flip(bookPage-1);
- nav.children[2].onclick=()=>flip(bookPage+1);
- flip(bookPage);
+ const expanded=new Set([...root.querySelectorAll('details[open]')].map(el=>el.dataset.work));
+ const works=[...new Set(CARDS.map(c=>c.work))];
+ root.innerHTML=works.map(w=>{
+  const cards=CARDS.filter(c=>c.work===w);
+  const collected=cards.filter(owned);
+  const preview=collected[0]?.src||'assets/images/orbit/seal.webp';
+  const grid=cards.map(c=>{
+   const n=owned(c);
+   if(!n)return `<div class="gbook-card none" aria-label="아직 없는 ${STARS(c.tier)} 카드"><div class="gcard t${c.tier} mini"><div class="gcard-in">${UNKNOWN}</div></div><span class="gbook-n">${STARS(c.tier)}</span></div>`;
+   return `<button type="button" class="gbook-card" data-card="${CARDS.indexOf(c)}" aria-label="${esc(w.name)} ${STARS(c.tier)} 카드 크게 보기">${cardHTML(c,'flipped mini')}${n>1?`<span class="gbook-n">×${n}</span>`:''}</button>`;
+  }).join('');
+  return `<details class="gbook-work" data-work="${esc(w.id)}" ${expanded.has(w.id)?'open':''}>
+   <summary><img src="${esc(preview)}" alt=""><strong><small>No.${esc(w.number)}</small>${esc(w.name)}</strong><span>${collected.length}/${cards.length}</span></summary>
+   <div class="gbook-grid">${grid}</div></details>`;
+ }).join('');
 }
 function tab(name){for(const n of ['draw','book']){$('gtab-'+n).setAttribute('aria-selected',String(n===name));$('gacha-'+n).hidden=n!==name;}if(name==='book')renderBook();}
 function openGacha(){if(!CARDS.length)return;const tiers=[1,2,3].filter(t=>CARDS.some(c=>c.tier===t));const sum=tiers.reduce((n,t)=>n+ODDS[t],0);
