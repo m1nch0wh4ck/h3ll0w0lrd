@@ -187,7 +187,7 @@ const statusChip=s=>s?`<span class="st" data-status="${esc(s)}">${esc(s)}</span>
 function platformLines(w){const out=[];w.platforms.forEach(p=>{let g=out.find(x=>x.name===p.name&&x.status===p.status);if(!g){g={name:p.name,status:p.status,safety:[]};out.push(g);}p.safety.forEach(s=>{if(!g.safety.includes(s))g.safety.push(s);});});return out;}
 const TRANSPORT='<svg aria-hidden="true" width="94" height="16" viewBox="0 0 94 16"><path fill="#141615" d="M2 3l9 5-9 5zM20 3h3v10h-3zM26 3h3v10h-3zM38 3h10v10H38zM64 3h2v10h-2zM75 3v10l-8-5zM82 3l8 5-8 5zM91 3h2v10h-2z"/><path stroke="#747d76" d="M56.5 1v14"/></svg>';
 // Collection card: an old media-player window. The top part (title bar to play buttons) is one link to the work.
-function renderCards(){const found=WORKS.filter(matchesWork);$('cards').innerHTML=found.map(w=>{const lines=platformLines(w);const summary=w.tagline||(isHTML(w.description)?'':w.descText);const keys=w.keywords.slice(0,3);return `<article class="win"><a class="card" href="#work/${esc(w.id)}" data-id="${esc(w.id)}" aria-label="${esc(w.name)} 작품 소개 열기"><span class="tbar"><span>${esc(w.id)}.avi</span><span class="wctl">${WINDOW_CONTROLS}</span></span><span class="scr${w.image?'':' no-art'}">${w.image?`<img src="${esc(w.image)}" alt="" loading="lazy">`:`<span class="typo-cover">${(w.coverLines||[w.name[0],w.name.slice(1)]).map(esc).join('<br>')}</span>`}</span><span class="plate"><span class="no">No.${esc(w.number)}</span><span class="nm" role="heading" aria-level="3">${esc(w.name)}</span></span><span class="seek"><i></i></span><span class="tp">${TRANSPORT}</span></a><div class="info">${lines.length?`<div class="prow">${lines.map(p=>`<div class="pl">${platformTag(p.name)}<span>${safeText(p.safety)}</span>${statusChip(p.status)}</div>`).join('')}</div>`:''}${summary?`<div class="row"><span class="lab">소개</span><p class="tx">${esc(summary)}</p></div>`:''}${keys.length?`<div class="row"><span class="lab">태그</span><p class="tg">${keys.map(k=>'#'+esc(k)).join(' ')}</p></div>`:''}</div></article>`;}).join('');$('empty').hidden=found.length!==0;$('result-count').textContent=`${WORKS.length}편 중 ${found.length}편`;}
+function renderCards(){const found=WORKS.filter(matchesWork);$('cards').innerHTML=found.map(w=>{const lines=platformLines(w);const summary=w.tagline||(isHTML(w.description)?'':w.descText);const keys=w.keywords.slice(0,3);return `<article class="win"><a class="card" href="#work/${esc(w.id)}" data-id="${esc(w.id)}" aria-label="${esc(w.name)} 작품 소개 열기"><span class="tbar"><span>${esc(w.id)}.avi</span><span class="wctl">${WINDOW_CONTROLS}</span></span><span class="scr${w.image?'':' no-art'}">${w.image?`<img src="${esc(w.image)}" alt="" loading="lazy">`:`<span class="typo-cover">${(w.coverLines||[w.name[0],w.name.slice(1)]).map(esc).join('<br>')}</span>`}</span><span class="plate"><span class="no">No.${esc(w.number)}</span><span class="nm" role="heading" aria-level="3">${esc(w.name)}</span></span><span class="seek"><i></i></span><span class="tp">${TRANSPORT}</span></a><div class="info">${lines.length?`<div class="prow">${lines.map(p=>`<div class="pl">${platformTag(p.name)}<span>${safeText(p.safety)}</span>${statusChip(p.status)}</div>`).join('')}</div>`:''}${summary?`<div class="row"><span class="lab">소개</span><p class="tx">${esc(summary)}</p></div>`:''}${keys.length?`<div class="row"><span class="lab">태그</span><p class="tg">${keys.map(k=>'<span>#'+esc(k)+'</span>').join(' ')}</p></div>`:''}</div></article>`;}).join('');$('empty').hidden=found.length!==0;$('result-count').textContent=`${WORKS.length}편 중 ${found.length}편`;}
 function block(title,text){return text?`<section class="detail-block"><h3>${title}</h3><p>${esc(text)}</p></section>`:'';}
 const versionOf=(w,p)=>{const v=VERSIONS&&VERSIONS[w.id]&&VERSIONS[w.id][p.name+'|'+p.safety.join('/')];return Number.isInteger(v)&&v>0?v:0;};
 // 작품 소개: the platform's intro HTML is shown as it is, inside a sandboxed frame where no script can run.
@@ -239,7 +239,7 @@ function profileBlock(w){
   const lines=p.text.replace(/\r\n?/g,'\n').split('\n').map(s=>s.trim()).filter(s=>s&&!/^[^:：]{1,20}[:：]$/.test(s));
   const rows=lines.map(s=>{const m=s.match(/^([^:：]{1,20})[:：]\s*(.+)$/);return m?`<div class="paint-row"><dt>${esc(m[1].trim())}</dt><dd>${esc(m[2])}</dd></div>`:`<div class="paint-row wide"><dd>${esc(s)}</dd></div>`;}).join('');
   const file=(p.name||w.name)+'.bmp';
-  return `<div class="paint"><div class="tbar" aria-hidden="true"><span>${esc(file)} — 그림판</span><span class="wctl">${WINDOW_CONTROLS}</span></div><div class="paint-body"><div class="paint-tools" aria-hidden="true">${tools}</div><div class="paint-canvas"><div class="paint-sheet${p.image?'':' no-figure'}">${p.image?`<div class="paint-figure"><img src="${esc(p.image)}" alt="${esc(p.name||w.name)} 전신" loading="lazy"></div>`:''}<div class="paint-text">${p.name?`<h4>${esc(p.name)}</h4>`:''}${rows?`<dl>${rows}</dl>`:''}</div></div></div></div><div class="paint-palette" aria-hidden="true"><span class="paint-now"></span><span class="paint-colors">${palette}</span></div><div class="paint-status" aria-hidden="true"><span>${lines.length} line(s)</span><span>${i+1} / ${w.profiles.length}</span></div></div>`;}).join('')}</section>`;
+  return `<div class="paint"><div class="tbar" aria-hidden="true"><span>${esc(file)} — 그림판</span><span class="wctl">${WINDOW_CONTROLS}</span></div><div class="instrument"><span>PROFILE</span><b>${esc(w.name)}</b><span>${String(i+1).padStart(2,'0')} / ${String(w.profiles.length).padStart(2,'0')}</span></div><div class="paint-body"><div class="paint-tools" aria-hidden="true">${tools}</div><div class="paint-canvas"><div class="paint-sheet${p.image?'':' no-figure'}">${p.image?`<div class="paint-figure"><img src="${esc(p.image)}" alt="${esc(p.name||w.name)} 전신" loading="lazy"></div>`:''}<div class="paint-text">${p.name?`<h4>${esc(p.name)}</h4>`:''}${rows?`<dl>${rows}</dl>`:''}</div></div></div></div><div class="paint-palette" aria-hidden="true"><span class="paint-now"></span><span class="paint-colors">${palette}</span></div><div class="paint-status" aria-hidden="true"><span>${lines.length} line(s)</span><span>${i+1} / ${w.profiles.length}</span></div></div>`;}).join('')}</section>`;
 }
 // 시작 상황: each intro folds; the first one starts open.
 function startBlock(w){
@@ -273,13 +273,16 @@ function showWork(w){currentWork=w;document.title=`${w.name} · 민초파왹`;co
 // 뽑기 한정 images come after the open ones and stay blurred behind a ? until their card is pulled.
 const imgName=i=>'IMG_'+String(i+1).padStart(2,'0');
 const shots=w=>[...w.gallery.map(src=>({src})),...w.secret.map(src=>({src,locked:!MintDex.has(w.id,src)}))].map((x,i)=>({...x,name:x.locked?'???':imgName(i)}));
-function galleryViewer(w){const all=shots(w);if(!all.length)return '';return `<section class="detail-block"><h3>이미지 갤러리</h3><div class="viewer"><div class="viewer-bar"><span>gallery_viewer.exe — ${esc(w.name)}</span><span aria-hidden="true">_ □ ×</span></div><div class="viewer-body"><button type="button" class="viewer-preview" id="viewer-open"><img id="viewer-main" src="${esc(all[0].src)}" alt=""><b class="lock-mark" aria-hidden="true">?</b></button><ul class="viewer-thumbs" aria-label="${esc(w.name)} 이미지 목록">${all.map((x,i)=>`<li><button type="button" class="viewer-thumb" data-i="${i}" aria-pressed="${i===0}" aria-label="${x.locked?'잠긴 뽑기 한정 이미지':x.name+' 미리보기'}"><span class="viewer-thumb-art${x.locked?' locked':''}"><img src="${esc(x.src)}" alt="" loading="lazy">${x.locked?'<b class="lock-mark" aria-hidden="true">?</b>':''}</span><span>${x.name}</span><small>${x.locked?'뽑기 한정':''}</small></button></li>`).join('')}</ul></div><div class="viewer-status"><span>${all.length} object(s)</span><span id="viewer-info"></span><span class="viewer-tip">미리보기를 누르면 원본 크게 보기</span></div></div></section>`;}
+function galleryViewer(w){const all=shots(w);if(!all.length)return '';return `<section class="detail-block"><h3>이미지 갤러리</h3><div class="viewer"><div class="instrument"><span>GALLERY</span><b>${esc(w.name)}</b><span id="frame-count" aria-live="polite"></span></div><div class="viewer-body"><button type="button" class="viewer-preview" id="viewer-open"><img id="viewer-main" src="${esc(all[0].src)}" alt=""><b class="lock-mark" aria-hidden="true">?</b></button><ul class="viewer-thumbs" aria-label="${esc(w.name)} 이미지 목록">${all.map((x,i)=>`<li><button type="button" class="viewer-thumb" data-i="${i}" aria-pressed="${i===0}" aria-label="${x.locked?'잠긴 뽑기 한정 이미지':x.name+' 미리보기'}"><span class="viewer-thumb-art${x.locked?' locked':''}"><img src="${esc(x.src)}" alt="" loading="lazy">${x.locked?'<b class="lock-mark" aria-hidden="true">?</b>':''}</span><span>${x.name}</span><small>${x.locked?'뽑기 한정':''}</small></button></li>`).join('')}</ul></div><div class="viewer-status"><span id="viewer-info"></span><span class="viewer-tip">미리보기를 누르면 원본 크게 보기</span></div></div></section>`;}
 function bindViewer(w){
  const all=shots(w);const open=all.filter(x=>!x.locked);
  let cur=0;const thumbs=[...document.querySelectorAll('.viewer-thumb')];const sizes=[];
  const info=()=>{$('viewer-info').textContent=all[cur].locked?'카드 뽑기에서 뽑으면 열립니다':all[cur].name+(sizes[cur]?' · '+sizes[cur]:'');};
  thumbs.forEach((b,i)=>{if(all[i].locked)return;const img=b.querySelector('img');const done=()=>{if(img.naturalWidth){sizes[i]=img.naturalWidth+'×'+img.naturalHeight;b.querySelector('small').textContent=sizes[i];if(i===cur)info();}};if(img.complete)done();else img.addEventListener('load',done);});
- const select=i=>{cur=i;const x=all[i];$('viewer-main').src=x.src;$('viewer-main').alt=x.locked?'':`${w.name} ${x.name}`;$('viewer-open').classList.toggle('locked',!!x.locked);$('viewer-open').setAttribute('aria-label',x.locked?'잠긴 이미지 — 카드 뽑기 열기':'원본 크게 보기');thumbs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));info();};
+ const select=i=>{
+  cur=i;
+  $('frame-count').textContent=String(i+1).padStart(2,'0')+' / '+String(all.length).padStart(2,'0');
+  const x=all[i];$('viewer-main').src=x.src;$('viewer-main').alt=x.locked?'':`${w.name} ${x.name}`;$('viewer-open').classList.toggle('locked',!!x.locked);$('viewer-open').setAttribute('aria-label',x.locked?'잠긴 이미지 — 카드 뽑기 열기':'원본 크게 보기');thumbs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));info();};
  // A locked image opens the card draw instead of the original.
  const show=(i,trigger)=>{if(all[i].locked)window.dispatchEvent(new Event('mint:gacha'));else openLightbox(w,open,open.indexOf(all[i]),trigger);};
  $('detail-content').querySelector('.viewer-thumbs').addEventListener('click',e=>{const b=e.target.closest('.viewer-thumb');if(b)select(Number(b.dataset.i));});
@@ -369,3 +372,48 @@ document.querySelector('.shortcuts').addEventListener('click',event=>{
  window.addEventListener('hashchange',focusFilter,{once:true});
  location.hash='collection';
 });
+
+// A short impact and a softer switch return, generated locally on activation.
+(()=>{
+ const toggle=document.getElementById('key-sound');
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ if(!Audio){toggle.hidden=true;return;}
+ const pref='mint-key-sound';
+ let enabled=true,ctx,click;
+ try{enabled=localStorage.getItem(pref)!=='off';}catch{}
+ const sync=()=>toggle.setAttribute('aria-pressed',String(enabled));
+ sync();
+ function keyClick(){
+  try{
+   if(!ctx){
+    ctx=new Audio();
+    const rate=ctx.sampleRate;
+    click=ctx.createBuffer(1,Math.ceil(rate*.085),rate);
+    const data=click.getChannelData(0);
+    for(let i=0;i<data.length;i++){
+     const t=i/rate;
+     const strike=t<.036?t:t-.036;
+     const f=t<.036?540:925;
+     const noise=Math.random()*2-1;
+     data[i]=(t < .036 ? .105 : .048)*(noise*Math.exp(-strike*640)+
+      Math.sin(Math.PI*2*f*strike)*Math.exp(-strike*185)+
+      .48*Math.sin(Math.PI*2*f*3.2*strike)*Math.exp(-strike*340));
+    }
+   }
+   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+   const src=ctx.createBufferSource();
+   src.buffer=click;
+   src.connect(ctx.destination);
+   src.start();
+  }catch{/* Audio may be disabled in the embedded browser. */}
+ }
+ toggle.addEventListener('click',()=>{
+  enabled=!enabled;
+  sync();
+  try{localStorage.setItem(pref,enabled?'on':'off');}catch{}
+  if(enabled)keyClick();
+ });
+ document.addEventListener('click',e=>{
+  if(enabled&&e.isTrusted&&e.target.closest('.cap,.controls button,.tab,#gacha-pull,.filter-toggle,#reset-filters'))keyClick();
+ },true);
+})();
