@@ -36,10 +36,19 @@ const MintDex={
   box.hidden=!list.length;
  }
  function renderLogs(data){
-  // Each record is a memo (notepad) window: title bar, a bar with tag and date, white text area.
-  // Newest date first; records without a date keep a fixed order after dated ones.
   const list=items(data).map(x=>({...x,date:DATE.test(str(x.date))?str(x.date):''})).sort((a,b)=>(a.date&&b.date?b.date.localeCompare(a.date):!a.date-!b.date)||byId(a,b));
-  $('log-list').innerHTML=list.map(x=>{const tag=str(x.tag)||str(x.category);const d=x.date.match(DATE);return `<article class="note"><div class="tbar" aria-hidden="true"><span>${d?`log_${d[1]}${d[2]}${d[3]}`:'memo'}.txt — 메모장</span><span class="wctl">${WINDOW_CONTROLS}</span></div>${tag||d?`<div class="note-menu">${tag?`<span class="note-tag">${esc(tag)}</span>`:''}${d?`<time class="note-date" datetime="${x.date}">${d[1]}.${d[2]}.${d[3]}</time>`:''}</div>`:''}<div class="note-body"><h3>${esc(str(x.title))}</h3>${paragraphs(x.body)}</div></article>`;}).join('');
+  const months=document.createElement('select');
+  months.id='months';
+  months.setAttribute('aria-label','기록 월 선택');
+  months.add(new Option('전체 기간',''));
+  for(const month of new Set(list.map(x=>x.date.slice(0,7)).filter(Boolean)))months.add(new Option(month,month));
+  $('notes-title').after(months);
+  function updateLogs(){
+   $('log-list').innerHTML=list.filter(x=>x.date.startsWith(months.value)).map((x,i)=>
+    `<details class="note" ${i===0?'open':''}><summary><time>${x.date}</time><small>${esc(str(x.tag)||str(x.category))}</small><strong>${esc(str(x.title))}</strong></summary><div class="note-body">${paragraphs(x.body)}</div></details>`).join('');
+  }
+  months.onchange=updateLogs;
+  updateLogs();
   $('log-empty').hidden=list.length!==0;
   // Status bar (bottom of the window): date of the newest dated record.
   const latest=list.find(x=>x.date);if(latest){const d=latest.date.match(DATE);$('status-log').textContent=`최근 기록 ${d[1]}.${d[2]}.${d[3]}`;}
@@ -73,7 +82,7 @@ const MintDex={
   $('about-title').textContent=str(info.heading)||'Info';
   const intro=str(info.intro).replace(/\r\n?/g,'\n');$('info-intro').innerHTML=lines(intro);$('info-intro').hidden=!intro;
   const note=str(info.introNote);$('info-note').textContent=note;$('info-note').hidden=!note;
-  $('info-readme').replaceChildren(cleanRichText(info.readme));
+  $('info-readme').replaceChildren(cleanRichText(str(info.readme).replace('주소창 옆 ASK','상단 ASK')));
  }
  try{
   const response=await fetch('data/site.json',{cache:'no-cache'});
@@ -276,6 +285,20 @@ function bindViewer(w){
  $('detail-content').querySelector('.viewer-thumbs').addEventListener('click',e=>{const b=e.target.closest('.viewer-thumb');if(b)select(Number(b.dataset.i));});
  $('detail-content').querySelector('.viewer-thumbs').addEventListener('dblclick',e=>{const b=e.target.closest('.viewer-thumb');if(b)show(Number(b.dataset.i),b);});
  $('viewer-open').addEventListener('click',()=>show(cur,$('viewer-open')));
+ const controls=document.createElement('div');
+ controls.className='controls';
+ for(const [label,icon,delta] of [['이전 이미지','◀',-1],['크게 보기 또는 잠금 해제','⛶',0],['다음 이미지','▶',1]]){
+  const key=document.createElement('button');
+  key.textContent=icon;
+  key.setAttribute('aria-label',label);
+  key.onclick=()=>{
+   if(!delta)return show(cur,key);
+   select((cur+delta+all.length)%all.length);
+   thumbs[cur].scrollIntoView({block:'nearest',inline:'nearest'});
+  };
+  controls.append(key);
+ }
+ $('viewer-open').parentElement.after(controls);
  select(0);
 }
 // A newly pulled card unlocks its image on the page that is open.
@@ -305,7 +328,6 @@ function syncRoute(){
  if(r.item)showWork(r.item);else document.title=({home:'민초파왹',collection:'작품 수집첩',notes:'제작 노트',about:'Info',missing:'페이지 없음'})[r.screen]+' · m1nch0wh4ck';
  document.querySelectorAll('.route-screen').forEach(el=>{el.hidden=el.id!=='screen-'+r.screen;});
  document.querySelectorAll('[data-nav]').forEach(el=>{if(el.dataset.nav===r.nav)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});
- $('route-address').textContent=r.label;
  const initial=currentRoute===null;currentRoute=r.key;
  if(!initial){const focus=r.screen==='collection'&&lastCard?.isConnected?lastCard:($('screen-'+r.screen).querySelector('h1,h2')||viewport);if(focus!==lastCard)focus.setAttribute('tabindex','-1');focus.focus({preventScroll:true});}
  viewport.scrollTop=scrollPositions.get(r.key)||0;
@@ -327,3 +349,23 @@ window.addEventListener('hashchange',syncRoute);renderCards();syncRoute();
  panel.replaceChildren(message);console.error(error);
 }
 })();
+
+document.querySelector('.shortcuts').addEventListener('click',event=>{
+ const action=event.target.closest('button')?.dataset.jump;
+ if(!action)return;
+ if(action==='ask')return document.querySelector('.addr-ask').click();
+ if(action==='book'){
+  window.dispatchEvent(new Event('mint:gacha'));
+  return document.getElementById('gtab-book')?.click();
+ }
+ if(['notes','about'].includes(action)){location.hash=action;return;}
+ function focusFilter(){
+  const toggle=document.getElementById('filter-toggle');
+  if(action==='filter'&&toggle.offsetWidth&&toggle.getAttribute('aria-expanded')!=='true')toggle.click();
+  const field=document.getElementById(action==='filter'?'platform':'search');
+  field.focus();
+  field.scrollIntoView({block:'nearest'});
+ }
+ window.addEventListener('hashchange',focusFilter,{once:true});
+ location.hash='collection';
+});
