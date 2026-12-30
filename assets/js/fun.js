@@ -54,17 +54,17 @@ const ALIEN_LINES=(Array.isArray(FUN.alienLines)?FUN.alienLines:[]).map(x=>Strin
 const FRAMES={1:safeURL(CARD.frame1),2:safeURL(CARD.frame2),3:safeURL(CARD.frame3)};
 const FRAME_LIGHT={1:CARD.frame1Text==='밝은 글자',2:CARD.frame2Text==='밝은 글자',3:CARD.frame3Text==='밝은 글자'};
 // A card not pulled yet always shows the UFO and question mark; the uploaded back is for cards waiting to be turned over.
-const UNKNOWN=`<div class="gcard-back"><span>${UFO}</span><b>?</b></div>`;
+const UNKNOWN=`<div class="gcard-back"><span><img alt="" src="assets/images/orbit/seal.webp"></span></div>`;
 const BACK=CARD_BACK?`<div class="gcard-back art"><img src="${esc(CARD_BACK)}" alt=""></div>`:UNKNOWN;
 const owned=c=>MintDex.read()[MintDex.key(c.work.id,c.src)]||0;
 
 document.body.insertAdjacentHTML('beforeend',`
-<dialog class="fun-win gacha" id="gacha" aria-labelledby="gacha-title"><div class="dialogbar"><strong id="gacha-title">card_draw.exe — 카드 뽑기</strong><div class="lightbox-buttons"><button type="button" data-close aria-label="닫기">✕</button></div></div>
+<dialog class="fun-win gacha" id="gacha" aria-labelledby="gacha-title"><div class="dialogbar"><strong id="gacha-title">카드 뽑기</strong><div class="lightbox-buttons"><button type="button" data-close aria-label="닫기">✕</button></div></div>
 <div class="tabs" role="tablist" aria-label="카드 뽑기"><button type="button" class="tab" role="tab" id="gtab-draw" aria-controls="gacha-draw" aria-selected="true">뽑기</button><button type="button" class="tab" role="tab" id="gtab-book" aria-controls="gacha-book" aria-selected="false">카드첩 <span id="gacha-count"></span></button></div>
 <div class="gacha-panel" id="gacha-draw" role="tabpanel" aria-labelledby="gtab-draw"><p class="gacha-daily" id="gacha-daily"></p><div class="gcard-stage" id="gacha-table"><div class="gdeck" aria-hidden="true">${`<div class="gcard t1"><div class="gcard-in">${UNKNOWN}</div></div>`.repeat(2)}</div><div class="gslot" id="gacha-stage"></div></div><p class="gacha-msg" id="gacha-msg" role="status"></p><div class="gacha-actions" id="gacha-result" hidden><a class="btn btn-s" id="gacha-go" href="#collection">작품 보기</a><button type="button" class="btn btn-s" id="gacha-zoom-open">크게 보기</button></div><div class="gacha-actions"><button type="button" class="btn btn-p" id="gacha-pull">카드 뽑기</button></div><p class="gacha-left" id="gacha-left"></p><p class="gacha-odds" id="gacha-odds"></p></div>
 <div class="gacha-panel" id="gacha-book" role="tabpanel" aria-labelledby="gtab-book" hidden></div></dialog>
 <dialog class="fun-win gzoom" id="gzoom" aria-labelledby="gzoom-title"><div class="dialogbar"><strong id="gzoom-title"></strong><div class="lightbox-buttons"><button type="button" data-close aria-label="닫기">✕</button></div></div><div class="lightbox-body"><img id="gzoom-img" alt=""></div><div class="lightbox-foot"><span id="gzoom-tier"></span><a id="gzoom-go" href="#collection">작품 보기</a></div></dialog>
-<dialog class="fun-win ask" id="ask-win" aria-labelledby="ask-title"><div class="dialogbar"><strong id="ask-title">ask.exe — 지구에서 보내는 말</strong><div class="lightbox-buttons"><a class="ask-out" id="ask-out" href="https://asked.kr/m1nch0wh4ck" target="_blank" rel="noopener noreferrer">새 창</a><button type="button" data-close aria-label="닫기">✕</button></div></div><div class="ask-body"><p class="ask-wait">애스크를 불러오는 중입니다. 창이 계속 비어 있으면 위의 '새 창'을 눌러 주세요.</p><iframe id="ask-frame" title="민초파왹 애스크" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer"></iframe></div></dialog>`);
+<dialog class="fun-win ask" id="ask-win" aria-labelledby="ask-title"><div class="dialogbar"><strong id="ask-title">지구에서 보내는 말</strong><div class="lightbox-buttons"><a class="ask-out" id="ask-out" href="https://asked.kr/m1nch0wh4ck" target="_blank" rel="noopener noreferrer">새 창</a><button type="button" data-close aria-label="닫기">✕</button></div></div><div class="ask-body"><p class="ask-wait">애스크를 불러오는 중입니다. 창이 계속 비어 있으면 위의 '새 창'을 눌러 주세요.</p><iframe id="ask-frame" title="민초파왹 애스크" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer"></iframe></div></dialog>`);
 document.querySelectorAll('.fun-win').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close();});});
 window.addEventListener('hashchange',()=>document.querySelectorAll('.fun-win[open]').forEach(d=>d.close()));
 
@@ -91,9 +91,33 @@ async function pull(){
  if(left(load())<1)$('gacha-msg').insertAdjacentHTML('beforeend','<br><small>오늘 뽑기를 다 썼습니다. 내일 다시 충전됩니다.</small>');
 }
 function zoom(c){$('gzoom-img').src=c.src;$('gzoom-img').alt=c.work.name;$('gzoom-title').textContent=`${c.work.name} — No.${c.work.number}`;$('gzoom-tier').textContent=STARS(c.tier);$('gzoom-go').href='#work/'+c.work.id;$('gzoom').showModal();}
+let bookPage=0;
+const smallBook=matchMedia('(max-width:780px)');
+smallBook.addEventListener('change',()=>{if(!$('gacha-book').hidden)renderBook();});
 function renderBook(){
  const works=[...new Set(CARDS.map(c=>c.work))];
  $('gacha-book').innerHTML=`<p class="gacha-progress">모은 카드 <b>${CARDS.filter(owned).length}</b> / ${CARDS.length}</p>`+works.map(w=>{const cards=CARDS.filter(c=>c.work===w);return `<section class="gbook-work"><h3><small>No.${esc(w.number)}</small> ${esc(w.name)} <span>${cards.filter(owned).length}/${cards.length}</span></h3><div class="gbook-grid">${cards.map(c=>{const n=owned(c);const i=CARDS.indexOf(c);return n?`<button type="button" class="gbook-card" data-card="${i}" aria-label="${esc(w.name)} ${STARS(c.tier)} 카드 크게 보기">${cardHTML(c,'flipped mini')}${n>1?`<span class="gbook-n">×${n}</span>`:''}</button>`:`<div class="gbook-card none" aria-label="아직 없는 ${STARS(c.tier)} 카드"><div class="gcard t${c.tier} mini"><div class="gcard-in">${UNKNOWN}</div></div><span class="gbook-n">${STARS(c.tier)}</span></div>`;}).join('')}</div></section>`;}).join('');
+ const root=$('gacha-book');
+ const groups=Array.from(root.querySelectorAll('.gbook-work'));
+ const size=smallBook.matches?3:6;
+ const pages=groups.flatMap(group=>Array.from({length:Math.ceil(group.querySelectorAll('.gbook-card').length/size)},(_,index)=>({group,index})));
+ if(!pages.length)return;
+ const nav=document.createElement('div');
+ nav.className='pages';
+ nav.innerHTML='<button aria-label="이전 페이지">◀</button><span aria-live="polite"></span><button aria-label="다음 페이지">▶</button>';
+ root.append(nav);
+ function flip(n){
+  bookPage=Math.min(pages.length-1,Math.max(0,n));
+  const {group,index}=pages[bookPage];
+  groups.forEach(g=>g.hidden=g!==group);
+  group.querySelectorAll('.gbook-card').forEach((el,i)=>el.hidden=Math.floor(i/size)!==index);
+  nav.children[0].disabled=!bookPage;
+  nav.children[1].textContent=(bookPage+1)+' / '+pages.length;
+  nav.children[2].disabled=bookPage===pages.length-1;
+ }
+ nav.children[0].onclick=()=>flip(bookPage-1);
+ nav.children[2].onclick=()=>flip(bookPage+1);
+ flip(bookPage);
 }
 function tab(name){for(const n of ['draw','book']){$('gtab-'+n).setAttribute('aria-selected',String(n===name));$('gacha-'+n).hidden=n!==name;}if(name==='book')renderBook();}
 function openGacha(){if(!CARDS.length)return;const tiers=[1,2,3].filter(t=>CARDS.some(c=>c.tier===t));const sum=tiers.reduce((n,t)=>n+ODDS[t],0);
@@ -113,8 +137,8 @@ if(CARDS.length){document.querySelectorAll('[data-open-gacha]').forEach(b=>{b.hi
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https://asked.kr/"]');if(!a||a.id==='ask-out'||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  e.preventDefault();const f=$('ask-frame');if(f.getAttribute('src')!==a.href)f.src=a.href;$('ask-out').href=a.href;$('ask-win').showModal();});
 
-// ---- Easter egg 1: the title bar × shows a mint screen instead of closing ---------------------
-const closeBox=document.querySelector('.titlebar .window-controls span:last-child');
+// ---- Easter egg 1: the alarm shows a mint screen instead of closing ---------------------
+const closeBox=document.querySelector('.alarm');
 if(closeBox){closeBox.classList.add('egg-close');closeBox.addEventListener('click',()=>{
  const el=document.createElement('div');el.className='mintscreen';el.setAttribute('role','alertdialog');el.setAttribute('aria-label','민트스크린');el.tabIndex=-1;
  // Drawn like a DOS screen: the command is typed at the prompt, the output is printed a whole line at a time,
