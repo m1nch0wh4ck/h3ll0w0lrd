@@ -873,7 +873,7 @@ dialog.fun-win,dialog.lightbox{border-radius:24px;background:var(--paper);box-sh
  content:"";display:block;pointer-events:none;height:25px;margin:0 42px 16px;
  background:var(--vents) left center/75px 22px no-repeat,var(--vents) right center/75px 22px no-repeat,linear-gradient(90deg,#579f88 0 44%,#fff5de 44% 48%,#df8a42 48% 58%,#fff5de 58% 62%,#6a5344 62%) center/50px 5px no-repeat
 }
-#screen-notes .notes{padding-bottom:20px}
+.shell #screen-notes .notes{padding-bottom:20px}
 @media(min-width:1260px){
  .shell #screen-notes.route-screen:not(#screen-home){background:var(--abs-grain),var(--orbit-mark) left -85px top 12%/300px auto no-repeat,var(--orbit-mark) right -90px bottom 7%/310px auto no-repeat,linear-gradient(115deg,#fffbee,#f6ebd8 65%,#ede1cb)}
  #screen-notes .notes{max-width:min(1060px,78%)}
@@ -886,7 +886,7 @@ dialog.fun-win,dialog.lightbox{border-radius:24px;background:var(--paper);box-sh
  .shell .route-screen:not(#screen-home)::before,.shell .home-news::before{inset:4px;border-radius:16px;background:none}
  .shell .route-screen:not(#screen-home)::after{height:16px;margin:0 13px 11px;background-size:49px 14px,49px 14px,36px 4px}
  .shell .route-screen:not(#screen-home){margin-bottom:21px}
- #screen-notes .notes{padding-bottom:14px}
+ .shell #screen-notes .notes{padding-bottom:14px}
 }
 
 /* Collection search */
