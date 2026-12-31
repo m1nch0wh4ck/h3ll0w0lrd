@@ -187,7 +187,47 @@ const statusChip=s=>s?`<span class="st" data-status="${esc(s)}">${esc(s)}</span>
 function platformLines(w){const out=[];w.platforms.forEach(p=>{let g=out.find(x=>x.name===p.name&&x.status===p.status);if(!g){g={name:p.name,status:p.status,safety:[]};out.push(g);}p.safety.forEach(s=>{if(!g.safety.includes(s))g.safety.push(s);});});return out;}
 const TRANSPORT='<svg aria-hidden="true" width="94" height="16" viewBox="0 0 94 16"><path fill="#141615" d="M2 3l9 5-9 5zM20 3h3v10h-3zM26 3h3v10h-3zM38 3h10v10H38zM64 3h2v10h-2zM75 3v10l-8-5zM82 3l8 5-8 5zM91 3h2v10h-2z"/><path stroke="#747d76" d="M56.5 1v14"/></svg>';
 // Collection card: an old media-player window. The top part (title bar to play buttons) is one link to the work.
-function renderCards(){const found=WORKS.filter(matchesWork);$('cards').innerHTML=found.map(w=>{const lines=platformLines(w);const summary=w.tagline||(isHTML(w.description)?'':w.descText);const keys=w.keywords.slice(0,3);return `<article class="win"><a class="card" href="#work/${esc(w.id)}" data-id="${esc(w.id)}" aria-label="${esc(w.name)} 작품 소개 열기"><span class="tbar"><span>${esc(w.id)}.avi</span><span class="wctl">${WINDOW_CONTROLS}</span></span><span class="scr${w.image?'':' no-art'}">${w.image?`<img src="${esc(w.image)}" alt="" loading="lazy">`:`<span class="typo-cover">${(w.coverLines||[w.name[0],w.name.slice(1)]).map(esc).join('<br>')}</span>`}</span><span class="plate"><span class="no">No.${esc(w.number)}</span><span class="nm" role="heading" aria-level="3">${esc(w.name)}</span></span><span class="seek"><i></i></span><span class="tp">${TRANSPORT}</span></a><div class="info">${lines.length?`<div class="prow">${lines.map(p=>`<div class="pl">${platformTag(p.name)}<span>${safeText(p.safety)}</span>${statusChip(p.status)}</div>`).join('')}</div>`:''}${summary?`<div class="row"><span class="lab">소개</span><p class="tx">${esc(summary)}</p></div>`:''}${keys.length?`<div class="row"><span class="lab">태그</span><p class="tg">${keys.map(k=>'<span>#'+esc(k)+'</span>').join(' ')}</p></div>`:''}</div></article>`;}).join('');$('empty').hidden=found.length!==0;$('result-count').textContent=`${WORKS.length}편 중 ${found.length}편`;}
+const filterIds=['platform','genre','cast','romance','safety','status'];
+const activeFilters=document.createElement('div');
+activeFilters.id='active-filters';
+$('filters').after(activeFilters);
+const filterCount=document.createElement('span');
+filterCount.id='filter-count';
+$('filter-toggle').insertBefore(filterCount,$('filter-toggle').querySelector('svg'));
+function syncFilters(){
+ const ids=filterIds.filter(id=>$(id).value!=='all');
+ filterCount.textContent=ids.length||'';
+ activeFilters.replaceChildren();
+ for(const id of ids){
+  const field=$(id),button=document.createElement('button');
+  button.type='button';
+  button.textContent=field.value+' ×';
+  button.setAttribute('aria-label',field.parentElement.firstElementChild.textContent+' '+field.value+' 조건 해제');
+  button.onclick=()=>{
+   const index=ids.indexOf(id);
+   field.value='all'; renderCards();
+   (activeFilters.children[index]||activeFilters.lastElementChild||($('filter-toggle').offsetWidth?$('filter-toggle'):field)).focus();
+  };
+  activeFilters.append(button);
+ }
+}
+const clearEmpty=document.createElement('button');
+clearEmpty.type='button';
+clearEmpty.className='btn btn-p';
+clearEmpty.textContent='검색·필터 초기화';
+clearEmpty.onclick=()=>{$('reset-filters').click();$('search').focus();};
+$('empty').append(clearEmpty);
+function searchRank(w,q){
+ const name=w.name.toLowerCase();
+ if(name===q)return 0;
+ if(name.includes(q))return 1;
+ return [...w.keywords,...w.genres].some(k=>k.toLowerCase().includes(q))?2:3;
+}
+function renderCards(){const found=WORKS.filter(matchesWork);
+ const q=$('search').value.trim().toLowerCase();
+ if(q)found.sort((a,b)=>searchRank(a,q)-searchRank(b,q));
+ syncFilters();
+ $('cards').innerHTML=found.map(w=>{const lines=platformLines(w);const summary=w.tagline||(isHTML(w.description)?'':w.descText);const keys=w.keywords.slice(0,3);return `<article class="win"><a class="card" href="#work/${esc(w.id)}" data-id="${esc(w.id)}" aria-label="${esc(w.name)} 작품 소개 열기"><span class="tbar"><span>${esc(w.id)}.avi</span><span class="wctl">${WINDOW_CONTROLS}</span></span><span class="scr${w.image?'':' no-art'}">${w.image?`<img src="${esc(w.image)}" alt="" loading="lazy">`:`<span class="typo-cover">${(w.coverLines||[w.name[0],w.name.slice(1)]).map(esc).join('<br>')}</span>`}</span><span class="plate"><span class="no">No.${esc(w.number)}</span><span class="nm" role="heading" aria-level="3">${esc(w.name)}</span></span><span class="seek"><i></i></span><span class="tp">${TRANSPORT}</span></a><div class="info">${lines.length?`<div class="prow">${lines.map(p=>`<div class="pl">${platformTag(p.name)}<span>${safeText(p.safety)}</span>${statusChip(p.status)}</div>`).join('')}</div>`:''}${summary?`<div class="row"><span class="lab">소개</span><p class="tx">${esc(summary)}</p></div>`:''}${keys.length?`<div class="row"><span class="lab">태그</span><p class="tg">${keys.map(k=>'<span>#'+esc(k)+'</span>').join(' ')}</p></div>`:''}</div></article>`;}).join('');$('empty').hidden=found.length!==0;$('result-count').textContent=`${WORKS.length}편 중 ${found.length}편`;}
 function block(title,text){return text?`<section class="detail-block"><h3>${title}</h3><p>${esc(text)}</p></section>`:'';}
 const versionOf=(w,p)=>{const v=VERSIONS&&VERSIONS[w.id]&&VERSIONS[w.id][p.name+'|'+p.safety.join('/')];return Number.isInteger(v)&&v>0?v:0;};
 // 작품 소개: the platform's intro HTML is shown as it is, inside a sandboxed frame where no script can run.
@@ -378,7 +418,7 @@ $('cards').addEventListener('click',e=>{const a=e.target.closest('a[data-id]');i
 $('filter-toggle').addEventListener('click',()=>{const open=$('filters').classList.toggle('open');$('filter-toggle').setAttribute('aria-expanded',String(open));});
 // Window status bar: number of works.
 $('status-works').textContent=`작품 ${WORKS.length}편`;
-$('search').addEventListener('input',renderCards);['platform','genre','cast','romance','safety','status'].forEach(id=>$(id).addEventListener('change',renderCards));$('reset-filters').addEventListener('click',()=>{$('search').value='';['platform','genre','cast','romance','safety','status'].forEach(id=>$(id).value='all');renderCards();});
+$('search').addEventListener('input',renderCards);filterIds.forEach(id=>$(id).addEventListener('change',renderCards));$('reset-filters').addEventListener('click',()=>{$('search').value='';filterIds.forEach(id=>$(id).value='all');renderCards();});
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('hashchange',syncRoute);renderCards();syncRoute();
 
