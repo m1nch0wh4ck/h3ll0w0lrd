@@ -41,7 +41,7 @@ try{
  const r=await fetch('data/works.json',{cache:'no-cache'});
  const works=Object.values(r.ok?await r.json()||{}:{}).filter(w=>w&&/^[a-z0-9-]+$/.test(w.id)&&w.name).sort((a,b)=>String(a.number||'').localeCompare(String(b.number||''),undefined,{numeric:true}));
  const urls=v=>(Array.isArray(v)?v:[]).map(safeURL).filter(Boolean);
- for(const w of works){const work={id:w.id,name:String(w.name),number:String(w.number||'')};
+ for(const w of works){const work={id:w.id,image:safeURL(w.image),name:String(w.name),number:String(w.number||'')};
   [[urls([w.image]),1],[urls(w.gallery),2],[urls(w.secretGallery),3]].forEach(([list,tier])=>list.forEach(src=>CARDS.push({work,src,tier})));}
 }catch(error){console.error(error);}
 if(CARDS.length>BIG_POOL)DAILY=DAILY_DRAWS_BIG;
@@ -61,8 +61,8 @@ const owned=c=>MintDex.read()[MintDex.key(c.work.id,c.src)]||0;
 document.body.insertAdjacentHTML('beforeend',`
 <dialog class="fun-win gacha" id="gacha" aria-labelledby="gacha-title"><div class="dialogbar"><strong id="gacha-title">카드 뽑기</strong><div class="lightbox-buttons"><button type="button" data-close aria-label="닫기">✕</button></div></div>
 <div class="tabs" role="tablist" aria-label="카드 뽑기"><button type="button" class="tab" role="tab" id="gtab-draw" aria-controls="gacha-draw" aria-selected="true">뽑기</button><button type="button" class="tab" role="tab" id="gtab-book" aria-controls="gacha-book" aria-selected="false">카드첩 <span id="gacha-count"></span></button></div>
-<div class="gacha-panel" id="gacha-draw" role="tabpanel" aria-labelledby="gtab-draw"><p class="gacha-daily" id="gacha-daily"></p><div class="gcard-stage" id="gacha-table"><div class="gdeck" aria-hidden="true">${`<div class="gcard t1"><div class="gcard-in">${UNKNOWN}</div></div>`.repeat(2)}</div><div class="gslot" id="gacha-stage"></div></div><p class="gacha-msg" id="gacha-msg" role="status"></p><div class="gacha-actions" id="gacha-result" hidden><a class="btn btn-s" id="gacha-go" href="#collection">작품 보기</a><button type="button" class="btn btn-s" id="gacha-zoom-open">크게 보기</button></div><div class="gacha-actions"><button type="button" class="btn btn-p" id="gacha-pull">카드 뽑기</button></div><p class="gacha-left" id="gacha-left"></p><p class="gacha-odds" id="gacha-odds"></p></div>
-<div class="gacha-panel" id="gacha-book" role="tabpanel" aria-labelledby="gtab-book" hidden></div></dialog>
+<div class="gacha-panel" id="gacha-draw" role="tabpanel" aria-labelledby="gtab-draw"><div class="ticket-meter"><p class="gacha-left" id="gacha-left"></p><p class="gacha-daily" id="gacha-daily"></p></div><div class="gcard-stage" id="gacha-table"><div class="gdeck" aria-hidden="true">${`<div class="gcard t1"><div class="gcard-in">${UNKNOWN}</div></div>`.repeat(2)}</div><div class="gslot" id="gacha-stage"></div></div><p class="gacha-msg" id="gacha-msg" role="status"></p><div class="gacha-actions" id="gacha-result" hidden><a class="btn btn-s" id="gacha-go" href="#collection">작품 보기</a><button type="button" class="btn btn-s" id="gacha-zoom-open">크게 보기</button></div><div class="gacha-actions"><button type="button" class="btn btn-p" id="gacha-pull">카드 뽑기</button></div><p class="gacha-odds" id="gacha-odds"></p></div>
+<div class="gacha-panel" id="gacha-book" role="tabpanel" aria-labelledby="gtab-book" hidden><div class="gbook-tools"><input type="search" id="book-query" aria-label="카드첩 작품명 검색" placeholder="작품명 검색"><select id="book-mode" aria-label="소장 상태"><option value="all">전체 카드</option><option value="owned">소장</option><option value="missing">미소장</option></select></div><div id="book-list"></div></div></dialog>
 <dialog class="fun-win gzoom" id="gzoom" aria-labelledby="gzoom-title"><div class="dialogbar"><strong id="gzoom-title"></strong><div class="lightbox-buttons"><button type="button" data-close aria-label="닫기">✕</button></div></div><div class="lightbox-body"><img id="gzoom-img" alt=""></div><div class="lightbox-foot"><span id="gzoom-tier"></span><a id="gzoom-go" href="#collection">작품 보기</a></div></dialog>
 <dialog class="fun-win ask" id="ask-win" aria-labelledby="ask-title"><div class="dialogbar"><strong id="ask-title">지구에서 보내는 말</strong><div class="lightbox-buttons"><a class="ask-out" id="ask-out" href="https://asked.kr/m1nch0wh4ck" target="_blank" rel="noopener noreferrer">새 창</a><button type="button" data-close aria-label="닫기">✕</button></div></div><div class="ask-body"><p class="ask-wait">애스크를 불러오는 중입니다. 창이 계속 비어 있으면 위의 '새 창'을 눌러 주세요.</p><iframe id="ask-frame" title="민초파왹 애스크" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer"></iframe></div></dialog>`);
 document.querySelectorAll('.fun-win').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close();});});
@@ -82,37 +82,45 @@ async function pull(){
  $('gacha-table').classList.remove('spent');$('gacha-stage').innerHTML=cardHTML(c,'draw');const el=$('gacha-stage').firstElementChild;
  // The picture is loaded before the card turns over, so the reveal never shows an empty frame.
  const img=el.querySelector('img');await Promise.all([wait(700),img.decode?img.decode().catch(()=>{}):null]);
- el.classList.remove('draw');el.classList.add('flipped');await wait(450);
+ el.classList.remove('draw');el.classList.add('flipped',count===1?'first-copy':'repeat-copy');await wait(450);
  // The pile is put away once a card is out, and comes back for the next draw.
  $('gacha-table').classList.add('spent');
  $('gacha-msg').innerHTML=`<b>${STARS(c.tier)}</b> ${esc(c.work.name)} — ${count===1?'새 카드!':`이미 가진 카드 (${count}장째)`}`;
  $('gacha-go').href='#work/'+c.work.id;$('gacha-result').hidden=false;
- busy=false;renderLeft();window.dispatchEvent(new Event('mint:dex'));
+ busy=false;renderLeft();if(!$('gacha-book').hidden)renderBook();window.dispatchEvent(new Event('mint:dex'));
  if(left(load())<1)$('gacha-msg').insertAdjacentHTML('beforeend','<br><small>오늘 뽑기를 다 썼습니다. 내일 다시 충전됩니다.</small>');
 }
 function zoom(c){$('gzoom-img').src=c.src;$('gzoom-img').alt=c.work.name;$('gzoom-title').textContent=`${c.work.name} — No.${c.work.number}`;$('gzoom-tier').textContent=STARS(c.tier);$('gzoom-go').href='#work/'+c.work.id;$('gzoom').showModal();}
 function renderBook(){
- const root=$('gacha-book');
+ const root=$('book-list');
+ const query=$('book-query').value.trim().toLowerCase(),mode=$('book-mode').value;
+ const inventory=MintDex.read();
+ const copies=c=>inventory[MintDex.key(c.work.id,c.src)]||0;
  const expanded=new Set([...root.querySelectorAll('details[open]')].map(el=>el.dataset.work));
  const works=[...new Set(CARDS.map(c=>c.work))];
  root.innerHTML=works.map(w=>{
   const cards=CARDS.filter(c=>c.work===w);
-  const collected=cards.filter(owned);
-  const preview=collected[0]?.src||'assets/images/orbit/seal.webp';
-  const grid=cards.map(c=>{
-   const n=owned(c);
+  if(!w.name.toLowerCase().includes(query))return '';
+  const collected=cards.filter(copies);
+  const shown=cards.filter(c=>mode==='all'||(mode==='owned'?copies(c):!copies(c)));
+  if(!shown.length)return '';
+  const preview=collected[0]?.src||w.image||'assets/images/orbit/seal.webp';
+  const grid=shown.map(c=>{
+   const n=copies(c);
    if(!n)return `<div class="gbook-card none" aria-label="아직 없는 ${STARS(c.tier)} 카드"><div class="gcard t${c.tier} mini"><div class="gcard-in">${UNKNOWN}</div></div><span class="gbook-n">${STARS(c.tier)}</span></div>`;
    return `<button type="button" class="gbook-card" data-card="${CARDS.indexOf(c)}" aria-label="${esc(w.name)} ${STARS(c.tier)} 카드 크게 보기">${cardHTML(c,'flipped mini')}${n>1?`<span class="gbook-n">×${n}</span>`:''}</button>`;
   }).join('');
-  return `<details class="gbook-work" data-work="${esc(w.id)}" ${expanded.has(w.id)?'open':''}>
-   <summary><img src="${esc(preview)}" alt=""><strong><small>No.${esc(w.number)}</small>${esc(w.name)}</strong><span>${collected.length}/${cards.length}</span></summary>
+  return `<details class="gbook-work" data-work="${esc(w.id)}" ${expanded.has(w.id)||query||mode!=='all'?'open':''}>
+   <summary><img src="${esc(preview)}" alt=""><strong><small>No.${esc(w.number)}</small>${esc(w.name)}</strong><span class="book-total" style="--fill:${100*collected.length/cards.length}%">소장 ${collected.length}/${cards.length}</span></summary>
    <div class="gbook-grid">${grid}</div></details>`;
- }).join('');
+ }).join('')||'<p class="book-empty">조건에 맞는 카드가 없습니다.</p>';
 }
-function tab(name){for(const n of ['draw','book']){$('gtab-'+n).setAttribute('aria-selected',String(n===name));$('gacha-'+n).hidden=n!==name;}if(name==='book')renderBook();}
+$('book-query').addEventListener('input',renderBook);
+$('book-mode').addEventListener('change',renderBook);
+function tab(name){if(name==='book')renderLeft();for(const n of ['draw','book']){$('gtab-'+n).setAttribute('aria-selected',String(n===name));$('gacha-'+n).hidden=n!==name;}if(name==='book')renderBook();}
 function openGacha(){if(!CARDS.length)return;const tiers=[1,2,3].filter(t=>CARDS.some(c=>c.tier===t));const sum=tiers.reduce((n,t)=>n+ODDS[t],0);
  $('gacha-odds').textContent='확률  '+tiers.map(t=>`${STARS(t)} ${Math.round(ODDS[t]/sum*100)}%`).join(' · ');
- $('gacha-daily').textContent=`하루 ${DAILY}회 · 자정에 다시 채워집니다`;
+ $('gacha-daily').textContent=`기본 ${DAILY}회 · 자정 충전`;
  if(!$('gacha-stage').firstElementChild){$('gacha-stage').innerHTML=`<div class="gcard t1"><div class="gcard-in">${BACK}</div></div>`;$('gacha-msg').textContent='카드를 뽑아 캐릭터를 수집해 보세요.';}
  tab('draw');renderLeft();if(!$('gacha').open)$('gacha').showModal();}
 $('gacha-pull').addEventListener('click',pull);
