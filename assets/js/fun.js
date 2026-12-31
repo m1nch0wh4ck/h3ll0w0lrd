@@ -135,34 +135,37 @@ if(CARDS.length){document.querySelectorAll('[data-open-gacha]').forEach(b=>{b.hi
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="https://asked.kr/"]');if(!a||a.id==='ask-out'||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  e.preventDefault();const f=$('ask-frame');if(f.getAttribute('src')!==a.href)f.src=a.href;$('ask-out').href=a.href;$('ask-win').showModal();});
 
-// ---- Easter egg 1: the alarm shows a mint screen instead of closing ---------------------
-const closeBox=document.querySelector('.alarm');
-if(closeBox){closeBox.classList.add('egg-close');closeBox.addEventListener('click',()=>{
- const el=document.createElement('div');el.className='mintscreen';el.setAttribute('role','alertdialog');el.setAttribute('aria-label','민트스크린');el.tabIndex=-1;
- // Drawn like a DOS screen: the command is typed at the prompt, the output is printed a whole line at a time,
- // then the screen glitches once before the last line appears.
- const CMD='close_window.exe';
- const OUT=['Bad command or flavor name.','','MINT_CHOCO_OVERFLOW','민트초코 농도가 허용치를 초과했습니다.','이 창은 닫히지 않습니다. 지구인의 기기는 안전합니다.','','STOP: 0xM1NT_CH0C0 (extra mint, extra chips)','*** MEMORY DUMP: mint 100% / choco 100% / toothpaste 0%',''];
- const TIP='아무 곳이나 누르면 돌아갑니다. ';
+// Alarm self-test
+const alarm=document.querySelector('.alarm'), windowPanel=document.querySelector('.hero');
+if(alarm && windowPanel){
+ alarm.classList.add('egg-close');
+ alarm.addEventListener('click',()=>{
+ if(windowPanel.querySelector('.check-panel'))return;
+ const panel=document.createElement('button');
+ panel.type='button';panel.className='check-panel';
+ alarm.classList.add('testing');
  // 8-bit alien face: # outline, o face, e eyes and mouth. One character is one pixel.
  const ALIEN=['....#####....','..##ooooo##..','.#ooooooooo#.','#ooooooooooo#','#oeeoooooeeo#','#oeeeoooeeeo#','#ooeeeoeeeoo#','.#ooeoooeoo#.','.#ooooooooo#.','..#ooooooo#..','...#ooeoo#...','....#ooo#....','.....###.....'];
- const pixels=ALIEN.map((row,y)=>[...row].map((c,x)=>c==='.'?'':`<rect x="${x}" y="${y}" width="1" height="1" fill="${c==='o'?'#f1f2ed':'#141615'}"/>`).join('')).join('');
- el.innerHTML=`<svg class="dos-alien" aria-hidden="true" viewBox="0 0 13 13" shape-rendering="crispEdges">${pixels}</svg><pre><span></span><i class="dos-cursor" aria-hidden="true"></i></pre>`;
- document.body.appendChild(el);el.focus();
- const out=el.querySelector('span');const pause=ms=>new Promise(r=>setTimeout(r,ms));
- let alive=true;(async()=>{
-  if(calm){out.textContent=['C:\\M1NCH0WH4CK>'+CMD,...OUT,TIP].join('\n');return;}
-  out.textContent='C:\\M1NCH0WH4CK>';await pause(500);
-  for(const ch of CMD){if(!alive)return;out.textContent+=ch;await pause(45+Math.random()*50);}
-  await pause(350);
-  for(const line of OUT){if(!alive)return;out.textContent+='\n'+line;await pause(line?130:60);}
-  if(!alive)return;await pause(250);el.classList.add('glitch');await pause(650);el.classList.remove('glitch');
-  out.textContent+='\n'+TIP;})();
- const end=()=>{alive=false;el.remove();document.removeEventListener('keydown',end);foundEgg('mintscreen');};
- // Armed a moment later so the tap that opened it does not close it again.
- setTimeout(()=>{el.addEventListener('click',end);document.addEventListener('keydown',end);},250);
-});}
+ const pixels=ALIEN.map((row,y)=>[...row].map((c,x)=>c==='.'?'':`<rect x="${x}" y="${y}" width="1" height="1" fill="${c==='o'?'#93ffcb':'#04231b'}"/>`).join('')).join('');
 
+ panel.innerHTML=`<section><svg aria-hidden="true" viewBox="0 0 13 13" shape-rendering="crispEdges">${pixels}</svg>
+ M1NT-01 / DIAGNOSTICS<strong>⚠ 농도 초과</strong>
+ <article><div>산소 공급량<b>NORMAL</b></div><div>항법 장치<b>NORMAL</b></div><div>민트 함유량<b>100%</b></div><div>초콜릿 함유량<b>100%</b></div><div>치약 함유량<b>0%</b></div></article>
+ ERROR 0xM1NT_CH0C0<br>민트초코 농도가 허용치를 초과했습니다.<br>승무원이 이를 정상으로 판단했습니다.<footer>▶ 화면을 눌러 운항 재개</footer></section>`;
+ windowPanel.append(panel);panel.focus({preventScroll:true});
+ const end=()=>{
+ panel.remove();alarm.classList.remove('testing');
+ document.removeEventListener('keydown',onKey);
+ window.removeEventListener('hashchange',leave);
+ };
+ function leave(){end()}
+ function resume(){end();alarm.focus({preventScroll:true});foundEgg('mintscreen')}
+ function onKey(e){if(!e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !['Tab','Shift','Control','Alt','Meta'].includes(e.key)){e.preventDefault();resume()}}
+ panel.onclick=resume;
+ document.addEventListener('keydown',onKey);
+ window.addEventListener('hashchange',leave);
+ });
+}
 // ---- Easter egg 2: poke the alien five times ---------------------------------------------------
 const hero=document.querySelector('.hero-visual');
 if(hero&&ALIEN_LINES.length){let pokes=0,line=-1,timer;hero.addEventListener('click',()=>{
