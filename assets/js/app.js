@@ -450,42 +450,46 @@ document.querySelector('.shortcuts').addEventListener('click',event=>{
  location.hash='collection';
 });
 
-// A short impact and a softer switch return, generated locally on activation.
+// Mechanical keycap sample shared by all controls.
 (()=>{
  const toggle=document.getElementById('key-sound');
  const Audio=window.AudioContext||window.webkitAudioContext;
  if(!Audio){toggle.hidden=true;return;}
  const pref='mint-key-sound';
- let enabled=true,ctx,click;
+ let enabled=true,ctx,output,sample;
  try{enabled=localStorage.getItem(pref)!=='off';}catch{}
  const sync=()=>toggle.setAttribute('aria-pressed',String(enabled));
  sync();
- function keyClick(){
+ function loadSample(){
+  if(!sample)sample=fetch('assets/audio/ui-typing-deep.mp3')
+   .then(response=>{
+    if(!response.ok)throw new Error('Key sound unavailable');
+    return response.arrayBuffer();
+   })
+   .then(data=>ctx.decodeAudioData(data))
+   .catch(()=>{sample=null;return null;});
+  return sample;
+ }
+ async function keyClick(){
   try{
    if(!ctx){
     ctx=new Audio();
-    const rate=ctx.sampleRate;
-    click=ctx.createBuffer(1,Math.ceil(rate*.085),rate);
-    const data=click.getChannelData(0);
-    for(let i=0;i<data.length;i++){
-     const t=i/rate;
-     const strike=t<.036?t:t-.036;
-     const f=t<.036?540:925;
-     const noise=Math.random()*2-1;
-     data[i]=(t < .036 ? .105 : .048)*(noise*Math.exp(-strike*640)+
-      Math.sin(Math.PI*2*f*strike)*Math.exp(-strike*185)+
-      .48*Math.sin(Math.PI*2*f*3.2*strike)*Math.exp(-strike*340));
-    }
+    output=ctx.createGain();
+    output.gain.value=.18;
+    output.connect(ctx.destination);
    }
-   if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+   const start=performance.now();
+   const [buffer]=await Promise.all([loadSample(),ctx.resume()]);
+   if(!enabled||!buffer||performance.now()-start>300)return;
    const src=ctx.createBufferSource();
-   src.buffer=click;
-   src.connect(ctx.destination);
+   src.buffer=buffer;
+   src.connect(output);
    src.start();
   }catch{/* Audio may be disabled in the embedded browser. */}
  }
  toggle.addEventListener('click',()=>{
   enabled=!enabled;
+  if(output)output.gain.value=enabled ? .18 : 0;
   sync();
   try{localStorage.setItem(pref,enabled?'on':'off');}catch{}
   if(enabled)keyClick();
